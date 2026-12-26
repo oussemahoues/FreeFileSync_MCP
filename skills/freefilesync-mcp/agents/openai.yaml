@@ -1,4 +1,4 @@
 interface:
   display_name: "FreeFileSync MCP Operator"
-  short_description: "Compare folders and operate FreeFileSync MCP safely"
-  default_prompt: "Use $freefilesync-mcp to compare folders read-only, or inspect and preview a sync job before requesting approval."
+  short_description: "Analyze folder copies and operate FreeFileSync safely"
+  default_prompt: "Use $freefilesync-mcp to compare and rank folder copies read-only, check health, or inspect a sync job before requesting approval."

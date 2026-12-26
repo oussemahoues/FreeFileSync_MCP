@@ -335,7 +335,8 @@ def _file_signature(st: os.stat_result) -> tuple[int, ...]:
 def snapshot(root: Path, budget: dict, deadline: float, *,
              file_filter: Callable[[str], bool] | None = None,
              excluded_dirs: frozenset[str] = frozenset(),
-             coverage: dict | None = None) -> dict[str, dict]:
+             coverage: dict | None = None,
+             path_inventory: dict[str, str] | None = None) -> dict[str, dict]:
     """Hash regular files; reject special files, hardlinks, aliases and nested mounts."""
     operation = "Comparison" if coverage is not None else "Preview"
     result: dict[str, dict] = {}
@@ -372,6 +373,8 @@ def snapshot(root: Path, budget: dict, deadline: float, *,
                     coverage["visited_entries"] += 1
                 p = Path(entry.path)
                 if stat.S_ISDIR(st.st_mode):
+                    if path_inventory is not None:
+                        path_inventory[rel] = "dir"
                     if coverage is not None and entry.name.casefold() in excluded_dirs:
                         coverage["excluded_dirs"] += 1
                         continue
@@ -380,6 +383,8 @@ def snapshot(root: Path, budget: dict, deadline: float, *,
                     result[rel] = {"type": "dir", "mtime": st.st_mtime_ns, "ino": st.st_ino}
                     stack.append((p, rel))
                 elif stat.S_ISREG(st.st_mode):
+                    if path_inventory is not None:
+                        path_inventory[rel] = "file"
                     if coverage is not None and internal:
                         coverage["ignored_ffs_db"] += 1
                         continue

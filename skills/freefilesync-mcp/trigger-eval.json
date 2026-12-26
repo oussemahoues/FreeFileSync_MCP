@@ -1,5 +1,17 @@
 [
   {
+    "query": "Compare five versions of my vault with FreeFileSync MCP; rank coverage and examine unique material without writing.",
+    "should_trigger": true
+  },
+  {
+    "query": "Use FreeFileSync MCP to find identical files and analyze merge candidates relative to a chosen folder.",
+    "should_trigger": true
+  },
+  {
+    "query": "Check FreeFileSync MCP health, installed engine version and supported capabilities without launching synchronization.",
+    "should_trigger": true
+  },
+  {
     "query": "Use FreeFileSync MCP to compare two Obsidian vault copies read-only, count Markdown matches, changes and possible renames.",
     "should_trigger": true
   },

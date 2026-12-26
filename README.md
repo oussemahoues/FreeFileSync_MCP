@@ -2,7 +2,9 @@
 
 A local, Python-based MCP server built on the **standalone FastMCP 3.4.17** framework. It exposes FreeFileSync's batch-job CLI to MCP clients while separating inspection, estimated previews, human authorization, and actual execution.
 
-**Release:** 0.2.0 (integration prototype). Real synchronization is disabled by default.
+**Release:** 0.3.0 (integration prototype). Real synchronization is disabled by default.
+
+Version 0.3.0 adds seven read-only tools: bounded multi-copy comparison, duplicate inventory, explainable ranking, merge-candidate evidence, health, version and capability diagnostics. No native engine launch or state mutation is involved.
 
 Version 0.2.0 adds stateless read-only folder comparison, separate comparison allowlists and lazy state initialization. See the [workflow audit](docs/workflow-gaps.md) for implemented and remaining capabilities.
 
@@ -18,6 +20,13 @@ Patch 0.1.2 compares path and open-handle metadata separately across a read, cor
 | `inspect_sync_job` | Inspects job folders, comparison and deletion rules. Existing files are read-only. |
 | `create_sync_job` | Generates a FreeFileSync XML batch job and a companion GUI comparison configuration. |
 | `compare_folders` | Read-only SHA-256 inventory comparison of two existing allowlisted folders; no job, native engine, saved preview or server-state writes. |
+| `compare_multiple_folders` | One content scan across 2–16 copies; union path versions, coverage and unique hashes. |
+| `find_duplicate_files` | SHA-256-identical content within and across 1–16 folders, with full location pagination by hash. |
+| `rank_folder_copies` | Explainable coverage/recency ranking with ties, unique material and no canonical decision. |
+| `analyze_merge_candidates` | Read-only evidence of missing, already-present and conflicting content relative to an explicit base. |
+| `check_health` | Static root accessibility, state headers and executable readiness hints without writes or native launch. |
+| `get_ffs_version` | Passive version-resource/bundle metadata; unknown when unavailable. |
+| `get_capabilities` | Wrapper tool inventory, configuration, limits and unsupported features. |
 | `preview_sync` | Scans the filesystem and **writes** estimated changes and a short-lived preview identifier to protected state. Not read-only overall. |
 | `execute_sync` | Runs the exact managed batch after interactive operator approval and revalidation. |
 | `get_sync_result` | Reads persisted FreeFileSync exit status and structured JSON results. |
@@ -150,6 +159,43 @@ Example tool arguments (replace paths):
 - For another page, keep the original arguments, set `offset` to `next_offset`, and pass the returned `fingerprint` as `expected_fingerprint`. Pages rehash both folders, so limit expensive scans; a changed fingerprint rejects pagination. No saved snapshot or approval ID.
 - Comparison rejects identical/nested pairs, links/reparse points, detected nested mounts, selected hardlinks, special files, case-fold collisions, active FreeFileSync lock/temp artifacts, and exceeded limits. Regular `.ffs_db` files are ignored and counted; excluded directory contents are not scanned. The scan is not transactional, and filesystem reads can update OS access times. Hold folders quiescent and report inaccessible or excluded material as a coverage gap.
 - Result metadata contains paths and hashes, not file contents. The tool performs an independent content comparison—not native FreeFileSync GUI comparison, a sync plan, or authorization to run a sync.
+
+## Compare a family of copies (v0.3.0)
+
+Discover candidate folders separately (e.g. with Everything). Compare a bounded family of up to 16 disjoint, allowlisted copies in one scan. Example `compare_multiple_folders` arguments:
+
+```json
+{
+  "folders": ["F:\\Vaults\\Active", "D:\\OldBackups\\Copy", "E:\\VaultArchive\\Migration"],
+  "extensions": [".md"],
+  "include_attachments": true,
+  "exclude_dir_names": [".obsidian", ".git"],
+  "limit": 50
+}
+```
+
+Each input has a zero-based `folder_id`. Results include groups for selected and optional other files, full per-folder content/path coverage and unique-to-folder hashes, latest UTC mtimes, and union-relative-path classes:
+
+- `identical_all`: present in all copies, exactly one hash.
+- `identical_subset`: present in at least two but fewer than all copies, one hash.
+- `conflicting_content`: same relative path with multiple hashes (may also be missing from copies).
+- `only_one`: path appears in exactly one copy. It can still have identical bytes elsewhere.
+
+To locate identical content anywhere, use `find_duplicate_files` with the same scope; a single folder is also allowed. Set `cross_path_only=true` to omit identical same-relative-path groups. Each group returns counts and up to 10 location samples; select a group by returned `sha256` for all its locations, paged from offset zero. Byte-identical copies can be intentional; no deletion recommendation is produced.
+
+Use `rank_folder_copies` for candidate review. Ranking descends lexicographically by distinct selected hashes, selected relative paths, distinct other-file hashes, other-file relative paths, then latest selected modification time. Equal metrics share a rank; an empty selected inventory yields no leader. More hashes may include older/conflicting versions, so rankings are **not** canonical decisions or content-quality judgments. Review the other copies' unique material and attachments.
+
+After the operator identifies a review base, call `analyze_merge_candidates` with the same scope and `base_folder` exactly equal to one of the input paths. Each row describes a non-base path/hash variant: `missing_content` (novel bytes and no observed path conflict), `already_in_base` (same bytes at another path), or `needs_conflict_review` (same-path version, competing versions, case-only names, file/directory or ancestor-file conflict). Conflict classification takes precedence. The unique novel-content hash count differs from path-variant counts. Visited filtered path types help detect collisions, but unscanned material and concurrent changes may hide conflicts. No actual merge, destination creation or copy authorization exists.
+
+All per-call scans share configured entry, byte and time limits across the whole input; errors fail closed. Detail rows are limited to 100 per page, with `next_offset` and `expected_fingerprint` on each rescan. Change tool/options (including duplicate hash selector) only with a new scan from offset zero. Excluded material is not assessed; multiple separately scanned families cannot be summed as one exact union. All four tools remain independent of job state, sync direction and native FreeFileSync.
+
+## Passive diagnostics
+
+- `get_capabilities()` reports the wrapper's 20-tool inventory, configured modes, actual supported wrapper features, limits and known unsupported native structured comparison.
+- `check_health()` rechecks configured root accessibility nonrecursively, the state location (absence is valid), basic SQLite headers if present, and native executable metadata/format hints. It never opens a database connection, tests write access, or starts a process. Status `ok` and static execution preflight are not proof of database integrity, native compatibility, approval or worker liveness.
+- `get_ffs_version()` reads the configured Windows executable's PE version resource or the matching macOS app bundle's Info.plist. Linux/generic binaries and missing metadata return `unknown`, missing executable returns `not_configured` or `unavailable`. No CLI probes, program launches or executable discovery. Metadata is not authenticity verification. Use the app's About dialog when version metadata is unknown.
+
+Diagnostics operate on loaded settings; an invalid configuration that prevents startup must first be corrected by the operator using `check-config`. Compatibility remains unverified until operator-controlled tests against the installed engine are performed. For native documentation see [command line](https://freefilesync.org/manual.php?topic=command-line) and [scripting](https://freefilesync.org/manual.php?topic=scripting).
 
 ## Scheduling
 

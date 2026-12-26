@@ -10,6 +10,9 @@ from pydantic import Field
 from . import __version__
 from .core import Engine, SafetyError
 from .comparison import compare_folders as compare
+from .family import (compare_multiple_folders as compare_family, find_duplicate_files as duplicates,
+                     rank_folder_copies as rank, analyze_merge_candidates as merge_candidates, MAX_FOLDERS)
+from .diagnostics import check_health as health, get_ffs_version as ffs_version, get_capabilities as capabilities
 
 Limit = Annotated[int, Field(ge=1, le=100)]
 Offset = Annotated[int, Field(ge=0, le=200000)]
@@ -17,6 +20,11 @@ JobId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9]
 ObjectId = Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
 PathInput = Annotated[str, Field(min_length=1, max_length=2048)]
 ChangeCap = Annotated[int, Field(ge=0, le=200000)]
+FamilyFolders = Annotated[list[PathInput], Field(min_length=2, max_length=MAX_FOLDERS)]
+DuplicateFolders = Annotated[list[PathInput], Field(min_length=1, max_length=MAX_FOLDERS)]
+Extensions = Annotated[list[str], Field(min_length=1, max_length=32)] | None
+ExcludedDirs = Annotated[list[str], Field(max_length=32)] | None
+Fingerprint = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None
 
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
@@ -50,6 +58,54 @@ def build_server(engine: Engine) -> FastMCP:
         """Compare two existing, disjoint allowlisted folders using SHA-256. No jobs, previews, state writes or FreeFileSync execution. Report same-path identical/changed and side-only files, possible moves by content hash, timestamps, coverage and paged detail. Filter by dot extensions; include_attachments adds other regular files as a separate group. Exclude exact directory basenames. Subsequent pages require the original fingerprint. Not an execution preview or native FreeFileSync result."""
         return call(compare, engine.cfg, left, right, extensions, compare_method, detect_renames,
                     include_attachments, exclude_dir_names, include_identical, limit, offset, expected_fingerprint)
+
+    @mcp.tool(annotations=READ)
+    def compare_multiple_folders(folders: FamilyFolders, extensions: Extensions=None,
+                                 include_attachments: bool=False, exclude_dir_names: ExcludedDirs=None,
+                                 include_identical: bool=False, limit: Limit=50, offset: Offset=0,
+                                 expected_fingerprint: Fingerprint=None) -> dict:
+        """Compare 2–16 disjoint allowlisted copies in one SHA-256 scan. Report family union counts, same-path versions, paths missing from some copies, each copy's coverage/unique hashes and timestamps, and paged relative-path evidence. Folder IDs are input-order zero-based. No job, saved state or native executable. Subsequent pages require the original fingerprint."""
+        return call(compare_family, engine.cfg, folders, extensions, include_attachments, exclude_dir_names,
+                    include_identical, limit, offset, expected_fingerprint)
+
+    @mcp.tool(annotations=READ)
+    def find_duplicate_files(folders: DuplicateFolders, extensions: Extensions=None,
+                             include_attachments: bool=False, exclude_dir_names: ExcludedDirs=None,
+                             cross_path_only: bool=False, sha256: Fingerprint=None, limit: Limit=50,
+                             offset: Offset=0, expected_fingerprint: Fingerprint=None) -> dict:
+        """Find SHA-256-identical files within or across 1–16 allowlisted folders, including identical content at different paths. Report grouped counts and sampled locations; cross_path_only restricts to different relative paths. Supply a returned sha256 to page through all its duplicate locations. Each page rescans; use its matching fingerprint. No deletion, copying or state writes."""
+        return call(duplicates, engine.cfg, folders, extensions, include_attachments, exclude_dir_names,
+                    cross_path_only, sha256, limit, offset, expected_fingerprint)
+
+    @mcp.tool(annotations=READ)
+    def rank_folder_copies(folders: FamilyFolders, extensions: Extensions=None,
+                          include_attachments: bool=False, exclude_dir_names: ExcludedDirs=None) -> dict:
+        """Rank 2–16 allowlisted folder copies by distinct selected content, relative path coverage, optional other files, then latest selected mtime. Return evidence, unique content, ties, and tentative leaders, not a canonical designation or permission to write. No state persistence."""
+        return call(rank, engine.cfg, folders, extensions, include_attachments, exclude_dir_names)
+
+    @mcp.tool(annotations=READ)
+    def analyze_merge_candidates(folders: FamilyFolders, base_folder: PathInput,
+                                 extensions: Extensions=None, include_attachments: bool=False,
+                                 exclude_dir_names: ExcludedDirs=None, limit: Limit=50, offset: Offset=0,
+                                 expected_fingerprint: Fingerprint=None) -> dict:
+        """Read-only evidence for alternate path/content variants relative to an explicitly selected base_folder (exactly one of folders). Separate missing content, bytes elsewhere in base, and conflicts including case/type/ancestor/version conflicts. Report novel hashes and bounded detail; later pages require the original fingerprint. Never merges, copies, deletes, or authorizes a write."""
+        return call(merge_candidates, engine.cfg, folders, base_folder, extensions, include_attachments,
+                    exclude_dir_names, limit, offset, expected_fingerprint)
+
+    @mcp.tool(annotations=READ)
+    def check_health() -> dict:
+        """Passive static diagnostics for configured roots, state location and basic SQLite headers, executable metadata, Python/platform and readiness hints. No SQLite connection, test writes, native launch, or approval. Native compatibility remains unverified."""
+        return call(health, engine.cfg)
+
+    @mcp.tool(annotations=READ)
+    def get_ffs_version() -> dict:
+        """Read version metadata from the configured executable: Windows PE version resource or macOS application bundle plist when available. Missing metadata is unknown; no CLI flag, executable launch, path search or claimed native compatibility."""
+        return call(ffs_version, engine.cfg)
+
+    @mcp.tool(annotations=READ)
+    def get_capabilities() -> dict:
+        """Describe this running MCP wrapper's tool inventory, configuration, limits and supported read-only and controlled sync features. Does not probe the installed engine or imply authorization or native compatibility."""
+        return call(capabilities, engine.cfg)
 
     @mcp.tool(annotations=READ)
     def list_sync_jobs(limit: Limit=50, offset: Offset=0) -> dict:

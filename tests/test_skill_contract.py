@@ -19,7 +19,7 @@ class SkillContractTests(unittest.TestCase):
                         tools.add(node.name)
         framework=(SKILL/"references"/"framework.md").read_text(encoding="utf-8")
         documented=set(re.findall(r"^\| `([a-z_]+)` \| `",framework,re.M))
-        self.assertEqual(len(tools),13)
+        self.assertEqual(len(tools),20)
         self.assertEqual(tools,documented)
 
     def test_structure_and_trigger_fixtures(self):
@@ -41,10 +41,21 @@ class SkillContractTests(unittest.TestCase):
         framework=(SKILL/"references"/"framework.md").read_text(encoding="utf-8")
         for marker in ("compare_folders", "no job", "read-only"):
             self.assertIn(marker,body.lower())
-        for marker in ("expected_fingerprint","comparison_roots","other_files","possible_move","0.2.0"):
+        for marker in ("expected_fingerprint","comparison_roots","other_files","possible_move","0.3.0"):
             self.assertIn(marker,framework)
         cases=json.loads((SKILL/"trigger-eval.json").read_text(encoding="utf-8"))
         self.assertTrue(any(c["should_trigger"] and "vault" in c["query"].lower() for c in cases))
+
+    def test_family_and_diagnostics_contract(self):
+        body=(SKILL/"SKILL.md").read_text(encoding="utf-8")
+        framework=(SKILL/"references"/"framework.md").read_text(encoding="utf-8")
+        for marker in ("OP07","OP08","compare_multiple_folders","rank_folder_copies","find_duplicate_files",
+                       "analyze_merge_candidates","check_health","get_ffs_version","get_capabilities"):
+            self.assertIn(marker,body)
+        for marker in ("canonical_decided=false","authorized_to_write=false","needs_conflict_review",
+                       "identical_subset","unique","unknown","20 tools"):
+            self.assertIn(marker,framework)
+        self.assertIn("Do not run the executable",body)
 
     def test_approval_and_recovery_boundaries_documented(self):
         body=(SKILL/"SKILL.md").read_text(encoding="utf-8")
