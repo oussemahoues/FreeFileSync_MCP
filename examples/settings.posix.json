@@ -1,0 +1,13 @@
+{
+  "data_dir": "/home/YOUR_USER/.local/share/freefilesync-mcp",
+  "source_roots": ["/home/YOUR_USER/data"],
+  "destination_roots": ["/mnt/backup"],
+  "existing_job_dirs": [],
+  "ffs_executable": "/opt/FreeFileSync/FreeFileSync",
+  "execution_enabled": false,
+  "max_entries": 20000,
+  "max_hash_bytes": 8589934592,
+  "scan_timeout": 180,
+  "run_timeout": 3600,
+  "approval_ttl_seconds": 600
+}

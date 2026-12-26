@@ -1,0 +1,11 @@
+[
+  {"query":"Use FreeFileSync MCP to preview my existing backup job.","should_trigger":true},
+  {"query":"Create a FreeFileSync update job without deleting destination files.","should_trigger":true},
+  {"query":"Schedule the FreeFileSync job to run every hour.","should_trigger":true},
+  {"query":"My FreeFileSync MCP execution timed out; check its logs.","should_trigger":true},
+  {"query":"Run the FreeFileSync MCP mirror and bypass the operator approval.","should_trigger":true},
+  {"query":"Build an original MCP server for a database using FastMCP.","should_trigger":false},
+  {"query":"Copy a local text file using Python.","should_trigger":false},
+  {"query":"Compare Dropbox subscription plans.","should_trigger":false},
+  {"query":"Design a new two-way synchronization algorithm for my own application.","should_trigger":false}
+]

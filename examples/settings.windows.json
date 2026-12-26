@@ -1,0 +1,13 @@
+{
+  "data_dir": "C:\\Users\\YOUR_USER\\AppData\\Local\\FreeFileSyncMCP",
+  "source_roots": ["C:\\Data"],
+  "destination_roots": ["D:\\Backups"],
+  "existing_job_dirs": [],
+  "ffs_executable": "C:\\Program Files\\FreeFileSync\\FreeFileSync.exe",
+  "execution_enabled": false,
+  "max_entries": 20000,
+  "max_hash_bytes": 8589934592,
+  "scan_timeout": 180,
+  "run_timeout": 3600,
+  "approval_ttl_seconds": 600
+}

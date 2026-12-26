@@ -1,0 +1,29 @@
+test_create_inspect_xml (test_engine.EngineTests.test_create_inspect_xml) ... ok
+test_drift_detected_and_config_tamper (test_engine.EngineTests.test_drift_detected_and_config_tamper) ... ok
+test_execution_disabled (test_engine.EngineTests.test_execution_disabled) ... ok
+test_expired_preview (test_engine.EngineTests.test_expired_preview) ... ok
+test_external_inspection_is_read_only (test_engine.EngineTests.test_external_inspection_is_read_only) ... ok
+test_hardlink_rejected (test_engine.EngineTests.test_hardlink_rejected) ... ok
+test_link_and_case_conflict (test_engine.EngineTests.test_link_and_case_conflict) ... ok
+test_nonzero_status_and_timeout (test_engine.EngineTests.test_nonzero_status_and_timeout) ... ok
+test_real_subprocess_boundary (test_engine.EngineTests.test_real_subprocess_boundary) ... ok
+test_reject_outside_nested_and_empty_mirror (test_engine.EngineTests.test_reject_outside_nested_and_empty_mirror) ... ok
+test_schedule_pending_paused_and_run (test_engine.EngineTests.test_schedule_pending_paused_and_run) ... ok
+test_type_conflict (test_engine.EngineTests.test_type_conflict) ... ok
+test_unapproved_and_single_use (test_engine.EngineTests.test_unapproved_and_single_use) ... ok
+test_unverified_result_and_untrusted_log (test_engine.EngineTests.test_unverified_result_and_untrusted_log) ... ok
+test_update_and_mirror_estimates (test_engine.EngineTests.test_update_and_mirror_estimates) ... ok
+test_handshake_tools_calls_errors_and_restart (test_protocol.ProtocolTest.test_handshake_tools_calls_errors_and_restart) ... [12/26/26 17:07:02] INFO     Starting MCP server 'FreeFileSync  transport.py:255
+                             MCP' with transport 'stdio'                        
+[12/26/26 17:07:02] Error calling tool 'execute_sync'                           
+[12/26/26 17:07:03] INFO     Starting MCP server 'FreeFileSync  transport.py:255
+                             MCP' with transport 'stdio'                        
+ok
+test_approval_and_recovery_boundaries_documented (test_skill_contract.SkillContractTests.test_approval_and_recovery_boundaries_documented) ... ok
+test_structure_and_trigger_fixtures (test_skill_contract.SkillContractTests.test_structure_and_trigger_fixtures) ... ok
+test_tool_documentation_matches_all_registered_tools (test_skill_contract.SkillContractTests.test_tool_documentation_matches_all_registered_tools) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 5.215s
+
+OK

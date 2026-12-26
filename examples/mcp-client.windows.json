@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "freefilesync": {
+      "command": "C:\\path\\to\\freefilesync-mcp\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "ffs_mcp", "--config", "C:\\path\\to\\settings.json", "serve"]
+    }
+  }
+}

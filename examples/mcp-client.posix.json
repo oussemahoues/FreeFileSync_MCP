@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "freefilesync": {
+      "command": "/absolute/path/freefilesync-mcp/.venv/bin/python",
+      "args": ["-m", "ffs_mcp", "--config", "/absolute/path/settings.json", "serve"]
+    }
+  }
+}
