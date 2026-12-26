@@ -275,6 +275,12 @@ def plan_public(plan: dict, limit: int = 100, offset: int = 0) -> dict:
     }
 
 
+def _file_signature(st: os.stat_result) -> tuple[int, ...]:
+    """Metadata signature; compare only results from the same stat interface."""
+    return (st.st_dev, st.st_ino, st.st_mode, st.st_nlink, st.st_size,
+            st.st_mtime_ns, st.st_ctime_ns)
+
+
 def snapshot(root: Path, budget: dict, deadline: float) -> dict[str, dict]:
     """Hash regular files; reject special files, hardlinks, aliases and nested mounts."""
     result: dict[str, dict] = {}
@@ -321,16 +327,25 @@ def snapshot(root: Path, budget: dict, deadline: float) -> dict[str, dict]:
                         opened = os.fstat(f.fileno())
                         if (opened.st_dev, opened.st_ino, opened.st_size, opened.st_mtime_ns) != (
                             st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
-                        ):
+                        ) or opened.st_nlink != 1 or not stat.S_ISREG(opened.st_mode) or is_link(opened):
                             raise SafetyError(f"File changed during preview: {rel}")
                         while chunk := f.read(1024*1024):
                             h.update(chunk)
                             if time.monotonic() > deadline:
                                 raise SafetyError("Preview exceeded the scan time limit.")
                         end = os.fstat(f.fileno())
-                    if (end.st_size, end.st_mtime_ns, end.st_ctime_ns) != (
-                        st.st_size, st.st_mtime_ns, st.st_ctime_ns
-                    ):
+                        # Windows can give ctime different semantics for stat(path)
+                        # and fstat(fd). Compare handle metadata to the initial handle
+                        # metadata, without weakening the change check.
+                        if is_link(end) or _file_signature(end) != _file_signature(opened):
+                            raise SafetyError(f"File changed during preview: {rel}")
+                    # Also re-stat the pathname without following links to catch a
+                    # changed/replaced path and compare path metadata like-for-like.
+                    try:
+                        current = os.stat(p, follow_symlinks=False)
+                    except OSError as exc:
+                        raise SafetyError(f"File changed during preview: {rel}") from exc
+                    if is_link(current) or _file_signature(current) != _file_signature(st):
                         raise SafetyError(f"File changed during preview: {rel}")
                     result[rel] = {"type": "file", "size": st.st_size, "mtime": st.st_mtime_ns,
                                    "sha256": h.hexdigest(), "ino": st.st_ino}

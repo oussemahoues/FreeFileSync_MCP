@@ -27,6 +27,18 @@ class _ScandirStat:
         return getattr(self.original, name)
 
 
+class _StatOverride:
+    """Replace selected metadata fields while retaining the actual stat result."""
+    def __init__(self, original, **overrides):
+        self.original = original
+        self.overrides = overrides
+
+    def __getattr__(self, name):
+        if name in self.overrides:
+            return self.overrides[name]
+        return getattr(self.original, name)
+
+
 class _WindowsDirEntry:
     def __init__(self, original, *, reparse_name=None):
         self.original = original
@@ -78,6 +90,71 @@ class WindowsCompatibilityTests(unittest.TestCase):
             (root / "reparse.txt").write_bytes(b"abc")
             with windows_direntry_metadata(reparse_name="reparse.txt"):
                 with self.assertRaisesRegex(SafetyError, "Link, reparse point"):
+                    snapshot(root, {"entries": 10, "bytes": 1024}, time.monotonic() + 10)
+
+    def test_path_and_handle_ctime_can_differ_without_a_file_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "file.txt"
+            path.write_bytes(b"abc")
+            path_ctime = path.stat().st_ctime_ns
+            real_fstat = os.fstat
+
+            def handle_metadata(fd):
+                return _StatOverride(real_fstat(fd), st_ctime_ns=path_ctime + 100_000_000)
+
+            with patch("ffs_mcp.core.os.fstat", side_effect=handle_metadata):
+                try:
+                    entries = snapshot(root, {"entries": 10, "bytes": 1024}, time.monotonic() + 10)
+                except SafetyError as exc:
+                    self.fail(f"Different path/handle ctime semantics misclassified an unchanged file: {exc}")
+            self.assertEqual(entries["file.txt"]["sha256"],
+                             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+
+    def test_actual_handle_metadata_change_remains_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "file.txt"
+            path.write_bytes(b"abc")
+            real_fstat = os.fstat
+            calls = 0
+
+            def changing_handle(fd):
+                nonlocal calls
+                calls += 1
+                result = real_fstat(fd)
+                return _StatOverride(result, st_ctime_ns=result.st_ctime_ns + calls * 100_000_000)
+
+            with patch("ffs_mcp.core.os.fstat", side_effect=changing_handle):
+                with self.assertRaisesRegex(SafetyError, "File changed during preview"):
+                    snapshot(root, {"entries": 10, "bytes": 1024}, time.monotonic() + 10)
+
+    def test_path_identity_is_revalidated_after_hashing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "file.txt"
+            path.write_bytes(b"abc")
+            real_stat = os.stat
+            path_ctime = path.stat().st_ctime_ns
+            real_fstat = os.fstat
+            calls = 0
+
+            def changed_path(path_arg, *args, **kwargs):
+                nonlocal calls
+                result = real_stat(path_arg, *args, **kwargs)
+                if os.fspath(path_arg) == str(path) and not kwargs.get("follow_symlinks", True):
+                    calls += 1
+                    if calls >= 2:
+                        return _StatOverride(result, st_ino=result.st_ino + 1)
+                return result
+
+            # Simulate a path identity swap at the final no-follow stat while
+            # the handle itself retains the original identity and timestamps.
+            with patch("ffs_mcp.core.os.stat", side_effect=changed_path), patch(
+                "ffs_mcp.core.os.fstat",
+                side_effect=lambda fd: _StatOverride(real_fstat(fd), st_ctime_ns=path_ctime)
+            ):
+                with self.assertRaisesRegex(SafetyError, "File changed during preview"):
                     snapshot(root, {"entries": 10, "bytes": 1024}, time.monotonic() + 10)
 
     def test_sqlite_connections_close_after_normal_and_exceptional_operations(self):
