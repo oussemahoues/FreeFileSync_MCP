@@ -9,7 +9,7 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-EXPECTED = {"list_sync_jobs","inspect_sync_job","create_sync_job","preview_sync",
+EXPECTED = {"compare_folders","list_sync_jobs","inspect_sync_job","create_sync_job","preview_sync",
             "get_sync_preview","execute_sync","get_sync_result","list_sync_results",
             "read_sync_log","schedule_sync","list_sync_schedules","cancel_sync_schedule"}
 
@@ -29,9 +29,25 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
                 async with ClientSession(r,w) as session:
                     handshake=await session.initialize()
                     self.assertEqual(handshake.serverInfo.name,"FreeFileSync MCP")
+                    self.assertEqual(handshake.serverInfo.version,"0.2.0")
                     tools=await session.list_tools()
                     self.assertEqual({tool.name for tool in tools.tools},EXPECTED)
                     self.assertTrue(next(tool for tool in tools.tools if tool.name=="execute_sync").annotations.destructiveHint)
+                    comparison=next(tool for tool in tools.tools if tool.name=="compare_folders")
+                    self.assertTrue(comparison.annotations.readOnlyHint)
+                    self.assertFalse(comparison.annotations.destructiveHint)
+                    self.assertFalse(next(tool for tool in tools.tools if tool.name=="preview_sync").annotations.readOnlyHint)
+                    self.assertFalse((root/"state").exists())
+                    empty=await session.call_tool("list_sync_jobs",{})
+                    self.assertFalse(empty.isError,empty)
+                    self.assertEqual(empty.structuredContent["managed"],[])
+                    compared=await session.call_tool("compare_folders",{"left":str(src),"right":str(dst),"extensions":[".txt"]})
+                    self.assertFalse(compared.isError,compared)
+                    self.assertEqual(compared.structuredContent["counts"]["left_only"],1)
+                    self.assertFalse((root/"state").exists())
+                    disallowed=await session.call_tool("compare_folders",{"left":str(root),"right":str(dst)})
+                    self.assertTrue(disallowed.isError)
+                    self.assertFalse((root/"state").exists())
                     result=await session.call_tool("create_sync_job",{"job_id":"demo","source":str(src),"destination":str(dst)})
                     self.assertFalse(result.isError, result)
                     preview=await session.call_tool("preview_sync",{"job_id":"demo"})

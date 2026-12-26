@@ -1,3 +1,13 @@
+test_content_counts_filters_timestamps_and_no_writes (test_compare.CompareTests.test_content_counts_filters_timestamps_and_no_writes) ... ok
+test_empty_and_exact_case_paths (test_compare.CompareTests.test_empty_and_exact_case_paths) ... ok
+test_explicit_comparison_roots_do_not_grant_sync_permissions (test_compare.CompareTests.test_explicit_comparison_roots_do_not_grant_sync_permissions) ... ok
+test_filter_does_not_bypass_scan_limits_or_touch_internal_lock (test_compare.CompareTests.test_filter_does_not_bypass_scan_limits_or_touch_internal_lock) ... ok
+test_filtered_content_is_not_hashed_and_group_paths_are_bounded (test_compare.CompareTests.test_filtered_content_is_not_hashed_and_group_paths_are_bounded) ... ok
+test_old_configuration_works_and_state_stays_unchanged (test_compare.CompareTests.test_old_configuration_works_and_state_stays_unchanged) ... ok
+test_options_and_scope_are_fail_closed (test_compare.CompareTests.test_options_and_scope_are_fail_closed) ... ok
+test_pagination_drift_and_ambiguity (test_compare.CompareTests.test_pagination_drift_and_ambiguity) ... ok
+test_reject_links_even_when_filtered (test_compare.CompareTests.test_reject_links_even_when_filtered) ... ok
+test_startup_and_empty_inventory_do_not_create_state (test_compare.CompareTests.test_startup_and_empty_inventory_do_not_create_state) ... ok
 test_create_inspect_xml (test_engine.EngineTests.test_create_inspect_xml) ... ok
 test_drift_detected_and_config_tamper (test_engine.EngineTests.test_drift_detected_and_config_tamper) ... ok
 test_execution_disabled (test_engine.EngineTests.test_execution_disabled) ... ok
@@ -13,13 +23,15 @@ test_type_conflict (test_engine.EngineTests.test_type_conflict) ... ok
 test_unapproved_and_single_use (test_engine.EngineTests.test_unapproved_and_single_use) ... ok
 test_unverified_result_and_untrusted_log (test_engine.EngineTests.test_unverified_result_and_untrusted_log) ... ok
 test_update_and_mirror_estimates (test_engine.EngineTests.test_update_and_mirror_estimates) ... ok
-test_handshake_tools_calls_errors_and_restart (test_protocol.ProtocolTest.test_handshake_tools_calls_errors_and_restart) ... [12/26/26 17:15:09] INFO     Starting MCP server 'FreeFileSync  transport.py:255
+test_handshake_tools_calls_errors_and_restart (test_protocol.ProtocolTest.test_handshake_tools_calls_errors_and_restart) ... [12/26/26 17:45:52] INFO     Starting MCP server 'FreeFileSync  transport.py:255
                              MCP' with transport 'stdio'                        
-[12/26/26 17:15:09] Error calling tool 'execute_sync'                           
-[12/26/26 17:15:11] INFO     Starting MCP server 'FreeFileSync  transport.py:255
+[12/26/26 17:45:53] Error calling tool 'compare_folders'                        
+                    Error calling tool 'execute_sync'                           
+[12/26/26 17:45:55] INFO     Starting MCP server 'FreeFileSync  transport.py:255
                              MCP' with transport 'stdio'                        
 ok
 test_approval_and_recovery_boundaries_documented (test_skill_contract.SkillContractTests.test_approval_and_recovery_boundaries_documented) ... ok
+test_read_only_workflow_has_explicit_routing_and_boundaries (test_skill_contract.SkillContractTests.test_read_only_workflow_has_explicit_routing_and_boundaries) ... ok
 test_structure_and_trigger_fixtures (test_skill_contract.SkillContractTests.test_structure_and_trigger_fixtures) ... ok
 test_tool_documentation_matches_all_registered_tools (test_skill_contract.SkillContractTests.test_tool_documentation_matches_all_registered_tools) ... ok
 test_actual_handle_metadata_change_remains_blocked (test_windows_compat.WindowsCompatibilityTests.test_actual_handle_metadata_change_remains_blocked) ... ok
@@ -30,6 +42,6 @@ test_reparse_metadata_is_not_ignored (test_windows_compat.WindowsCompatibilityTe
 test_sqlite_connections_close_after_normal_and_exceptional_operations (test_windows_compat.WindowsCompatibilityTests.test_sqlite_connections_close_after_normal_and_exceptional_operations) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 5.544s
+Ran 36 tests in 4.740s
 
 OK

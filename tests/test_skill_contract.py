@@ -19,7 +19,7 @@ class SkillContractTests(unittest.TestCase):
                         tools.add(node.name)
         framework=(SKILL/"references"/"framework.md").read_text(encoding="utf-8")
         documented=set(re.findall(r"^\| `([a-z_]+)` \| `",framework,re.M))
-        self.assertEqual(len(tools),12)
+        self.assertEqual(len(tools),13)
         self.assertEqual(tools,documented)
 
     def test_structure_and_trigger_fixtures(self):
@@ -35,6 +35,16 @@ class SkillContractTests(unittest.TestCase):
         self.assertEqual(len({c["query"] for c in cases}),len(cases))
         self.assertTrue(all(type(c["should_trigger"]) is bool and c["query"].strip() for c in cases))
         self.assertTrue(all("OP0"+str(i) in body for i in range(1,7)))
+
+    def test_read_only_workflow_has_explicit_routing_and_boundaries(self):
+        body=(SKILL/"SKILL.md").read_text(encoding="utf-8")
+        framework=(SKILL/"references"/"framework.md").read_text(encoding="utf-8")
+        for marker in ("compare_folders", "no job", "read-only"):
+            self.assertIn(marker,body.lower())
+        for marker in ("expected_fingerprint","comparison_roots","other_files","possible_move","0.2.0"):
+            self.assertIn(marker,framework)
+        cases=json.loads((SKILL/"trigger-eval.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(c["should_trigger"] and "vault" in c["query"].lower() for c in cases))
 
     def test_approval_and_recovery_boundaries_documented(self):
         body=(SKILL/"SKILL.md").read_text(encoding="utf-8")

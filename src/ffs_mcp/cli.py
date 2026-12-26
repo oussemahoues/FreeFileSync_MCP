@@ -50,6 +50,7 @@ def main(argv: list[str] | None=None) -> int:
                   "source_roots":[str(x) for x in engine.cfg.source_roots],
                   "destination_roots":[str(x) for x in engine.cfg.destination_roots],
                   "existing_job_dirs":[str(x) for x in engine.cfg.existing_job_dirs],
+                  "comparison_roots":[str(x) for x in engine.cfg.comparison_roots],
                   "executable":str(engine.cfg.executable) if engine.cfg.executable else None})
         elif args.command in {"review-preview","approve-preview"}:
             ident=valid_id(args.preview_id,HEX_ID)

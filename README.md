@@ -2,7 +2,9 @@
 
 A local, Python-based MCP server built on the **standalone FastMCP 3.4.17** framework. It exposes FreeFileSync's batch-job CLI to MCP clients while separating inspection, estimated previews, human authorization, and actual execution.
 
-**Release:** 0.1.2 (integration prototype). Real synchronization is disabled by default.
+**Release:** 0.2.0 (integration prototype). Real synchronization is disabled by default.
+
+Version 0.2.0 adds stateless read-only folder comparison, separate comparison allowlists and lazy state initialization. See the [workflow audit](docs/workflow-gaps.md) for implemented and remaining capabilities.
 
 Patch 0.1.1 corrects Windows filesystem identity queries and closes SQLite connections deterministically. The MCP tool contract and approval model are unchanged. The CI matrix now runs all platforms independently.
 
@@ -15,7 +17,8 @@ Patch 0.1.2 compares path and open-handle metadata separately across a read, cor
 | `list_sync_jobs` | Lists managed jobs and explicitly configured existing batch-job files. |
 | `inspect_sync_job` | Inspects job folders, comparison and deletion rules. Existing files are read-only. |
 | `create_sync_job` | Generates a FreeFileSync XML batch job and a companion GUI comparison configuration. |
-| `preview_sync` | Read-only filesystem scan; persists estimated changes and a short-lived preview identifier. |
+| `compare_folders` | Read-only SHA-256 inventory comparison of two existing allowlisted folders; no job, native engine, saved preview or server-state writes. |
+| `preview_sync` | Scans the filesystem and **writes** estimated changes and a short-lived preview identifier to protected state. Not read-only overall. |
 | `execute_sync` | Runs the exact managed batch after interactive operator approval and revalidation. |
 | `get_sync_result` | Reads persisted FreeFileSync exit status and structured JSON results. |
 | `read_sync_log` | Reads a bounded, plain-text excerpt of a verified run log. |
@@ -110,6 +113,44 @@ Some MCP clients use a different configuration format; the underlying command an
 
 **No native engine dry-run API:** FreeFileSync documents GUI comparison and batch execution, but not a machine-readable non-destructive plan endpoint. The MCP preview hashes ordinary files and produces a **conservative independent estimate**. It counts any differing same-name file as a possible overwrite, including cases the actual update rule may skip. Different filesystem timestamp resolutions, FreeFileSync conflict handling, global settings, and engine rules can affect actual results. It is not a guarantee of the operations performed. For exact native comparison, use the companion GUI file.
 
+## Compare folders without synchronization
+
+For copy discovery, vault assessment, or auditing backups before choosing a canonical copy, call `compare_folders` directly rather than creating a job or calling `preview_sync`. It works even if no FreeFileSync executable or sync job exists.
+
+Comparison-only settings (use existing operator-selected directories, not a volume root; use a separate absolute state path, which need not exist):
+
+```json
+{
+  "data_dir": "C:\\Users\\YOUR_USER\\AppData\\Local\\FreeFileSyncMCP",
+  "comparison_roots": ["F:\\Vaults", "D:\\VaultBackups"],
+  "execution_enabled": false
+}
+```
+
+Existing configs automatically use the union of source and destination roots when `comparison_roots` is omitted. If specified, that list is the entire comparison allowlist; an empty list disables comparison. It never grants synchronization permissions. Both sync root lists can be omitted for comparison-only use. Startup and empty inventory reads do not create state.
+
+Example tool arguments (replace paths):
+
+```json
+{
+  "left": "F:\\Vaults\\ActiveVault",
+  "right": "D:\\VaultBackups\\OldVault",
+  "extensions": [".md"],
+  "compare_method": "sha256",
+  "detect_renames": true,
+  "include_attachments": true,
+  "exclude_dir_names": [".obsidian", ".git"],
+  "limit": 50
+}
+```
+
+- Exact relative paths use case-sensitive matching. SHA-256—not timestamps—determines identical or changed content. Left/right-only counts include possible moves. Matching exclusive hashes in both trees are possible moves, not proven renames; duplicate candidates are marked ambiguous.
+- `extensions` is an optional 1–32 element literal dot-suffix list (case-insensitive). Without it, all regular files are selected. `include_attachments` includes all other regular files in a separate `other_files` group when a filter is present; it does not infer attachment links. `exclude_dir_names` is an optional list of up to 32 exact case-insensitive directory basenames. No implicit vault exclusions.
+- The result reports full counts per group, total files/bytes/latest UTC modification on both sides, coverage and bounded detail rows. Identical rows appear only with `include_identical=true`. Possible-move detail shows up to 10 paths per side and a truncation flag.
+- For another page, keep the original arguments, set `offset` to `next_offset`, and pass the returned `fingerprint` as `expected_fingerprint`. Pages rehash both folders, so limit expensive scans; a changed fingerprint rejects pagination. No saved snapshot or approval ID.
+- Comparison rejects identical/nested pairs, links/reparse points, detected nested mounts, selected hardlinks, special files, case-fold collisions, active FreeFileSync lock/temp artifacts, and exceeded limits. Regular `.ffs_db` files are ignored and counted; excluded directory contents are not scanned. The scan is not transactional, and filesystem reads can update OS access times. Hold folders quiescent and report inaccessible or excluded material as a coverage gap.
+- Result metadata contains paths and hashes, not file contents. The tool performs an independent content comparison—not native FreeFileSync GUI comparison, a sync plan, or authorization to run a sync.
+
 ## Scheduling
 
 Scheduling is persistent and works without the MCP client session, provided the worker runs under the appropriate local user's session. Request a schedule through `schedule_sync`:
@@ -140,7 +181,8 @@ To survive restarts, arrange for the worker process to launch under the same OS 
 
 | Setting | Meaning |
 |---|---|
-| `data_dir` | Private state root, separate from all synchronization roots. SQLite, generated jobs, logs and versions live here. |
+| `data_dir` | Private state root, separate from all comparison and synchronization roots. Created only when a state mutation requires it. SQLite, generated jobs, logs and versions live here. |
+| `comparison_roots` | Optional explicit allowlist for both comparison sides; defaults to the union of source/destination roots. Does not grant sync rights. |
 | `source_roots` | Operator-approved directory allowlist for sources. |
 | `destination_roots` | Operator-approved directory allowlist for destinations. |
 | `existing_job_dirs` | Optional non-recursive read-only discovery directories for existing .ffs_batch files. |

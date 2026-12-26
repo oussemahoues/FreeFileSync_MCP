@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 HEX_ID = re.compile(r"^[a-f0-9]{32}$")
@@ -78,6 +78,28 @@ def checked_path(raw: str | Path, *, kind: str = "dir") -> Path:
     return p.resolve(strict=True)
 
 
+def checked_directory_location(raw: str | Path) -> Path:
+    """Validate a prospective state directory without creating it."""
+    p = Path(raw)
+    if not p.is_absolute() or ".." in p.parts or any(c in str(p) for c in ("%","|","\r","\n","\x00")):
+        raise SafetyError("data_dir must be an absolute, non-macro directory path.")
+    ancestor = p
+    missing = []
+    while True:
+        try:
+            ancestor.lstat()
+            break
+        except FileNotFoundError:
+            if ancestor == ancestor.parent:
+                raise SafetyError("State volume is unavailable.")
+            missing.append(ancestor.name)
+            ancestor = ancestor.parent
+    resolved = checked_path(ancestor).joinpath(*reversed(missing))
+    if resolved == Path(resolved.anchor):
+        raise SafetyError("data_dir must not be a volume root.")
+    return resolved
+
+
 def within(path: Path, parent: Path) -> bool:
     return path == parent or parent in path.parents
 
@@ -105,17 +127,14 @@ class Settings:
     scan_timeout: int = 180
     run_timeout: int = 3600
     approval_ttl: int = 600
+    comparison_roots: tuple[Path, ...] = ()
 
     @classmethod
     def load(cls, path: str | Path) -> "Settings":
         p = Path(path).expanduser().absolute()
         with p.open(encoding="utf-8") as f:
             d = json.load(f)
-        data = Path(d["data_dir"])
-        if not data.is_absolute():
-            raise SafetyError("data_dir must be absolute.")
-        data.mkdir(parents=True, exist_ok=True, mode=0o700)
-        data = checked_path(data)
+        data = checked_directory_location(d["data_dir"])
         def roots(key: str) -> tuple[Path, ...]:
             raw = d.get(key, [])
             if not isinstance(raw, list) or len(raw) > 32:
@@ -126,20 +145,24 @@ class Settings:
                     raise SafetyError(f"{key} must not include a volume root or overlap state: {r}")
             return result
         source, destination, existing = roots("source_roots"), roots("destination_roots"), roots("existing_job_dirs")
-        if not source or not destination:
-            raise SafetyError("Configure at least one source and destination root.")
+        comparison = roots("comparison_roots") if "comparison_roots" in d else tuple(dict.fromkeys(source + destination))
+        if bool(source) != bool(destination):
+            raise SafetyError("Configure both source and destination roots, or neither for comparison-only use.")
+        if not source and not comparison:
+            raise SafetyError("Configure synchronization roots or at least one comparison root.")
         enabled = d.get("execution_enabled", False)
         if type(enabled) is not bool:
             raise SafetyError("execution_enabled must be boolean.")
         exe = checked_path(d["ffs_executable"], kind="file") if d.get("ffs_executable") else None
-        if enabled and not exe:
-            raise SafetyError("Execution requires a trusted FreeFileSync executable.")
+        if enabled and (not exe or not source or not destination):
+            raise SafetyError("Execution requires a trusted FreeFileSync executable and synchronization roots.")
         return cls(data, source, destination, existing, exe, enabled,
                    bounded_int(d.get("max_entries", 20000), "max_entries", 1, 200000),
                    bounded_int(d.get("max_hash_bytes", 8*1024**3), "max_hash_bytes", 1, 10*1024**4),
                    bounded_int(d.get("scan_timeout", 180), "scan_timeout", 1, 3600),
                    bounded_int(d.get("run_timeout", 3600), "run_timeout", 1, 86400),
-                   bounded_int(d.get("approval_ttl_seconds", 600), "approval_ttl_seconds", 60, 3600))
+                   bounded_int(d.get("approval_ttl_seconds", 600), "approval_ttl_seconds", 60, 3600),
+                   comparison_roots=comparison)
 
     def pair(self, source: str, destination: str) -> tuple[Path, Path]:
         left, right = checked_path(source), checked_path(destination)
@@ -155,13 +178,28 @@ class Settings:
 
 class Store:
     """SQLite persists objects; a separate SQLite lock serializes all mutation and execution."""
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, *, initialize: bool = True):
+        self.directory = directory
         self.db = directory / "state.sqlite3"
         self.lockdb = directory / "gate.sqlite3"
+        self._initialized = False
+        if initialize:
+            self.initialize()
+
+    def initialize(self) -> None:
+        if self._initialized:
+            return
+        checked_directory_location(self.directory)
+        self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        checked_path(self.directory)
+        for path in (self.db, self.lockdb):
+            if path.exists() or path.is_symlink():
+                checked_path(path, kind="file")
         with self.connect() as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS objects (kind TEXT, id TEXT, body TEXT NOT NULL, PRIMARY KEY(kind,id))")
         with contextlib.closing(sqlite3.connect(self.lockdb)) as conn, conn:
             conn.execute("CREATE TABLE IF NOT EXISTS gate (n INTEGER)")
+        self._initialized = True
 
     @contextlib.contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -171,7 +209,19 @@ class Store:
             yield conn
 
     @contextlib.contextmanager
+    def read(self) -> Iterator[sqlite3.Connection | None]:
+        # A missing DB is an empty inventory, not a reason to initialize state.
+        checked_directory_location(self.directory)
+        if not self.db.exists() and not self.db.is_symlink():
+            yield None
+            return
+        path = checked_path(self.db, kind="file")
+        with contextlib.closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=5)) as conn:
+            yield conn
+
+    @contextlib.contextmanager
     def gate(self) -> Iterator[None]:
+        self.initialize()
         conn = sqlite3.connect(self.lockdb, timeout=0.4)
         try:
             try:
@@ -183,13 +233,14 @@ class Store:
             conn.close()
 
     def get(self, kind: str, ident: str) -> dict:
-        with self.connect() as conn:
-            row = conn.execute("SELECT body FROM objects WHERE kind=? AND id=?", (kind, ident)).fetchone()
+        with self.read() as conn:
+            row = conn.execute("SELECT body FROM objects WHERE kind=? AND id=?", (kind, ident)).fetchone() if conn else None
         if not row:
             raise SafetyError(f"Unknown {kind}: {ident}")
         return json.loads(row[0])
 
     def put(self, kind: str, ident: str, body: dict, *, new: bool = False) -> None:
+        self.initialize()
         with self.connect() as conn:
             try:
                 conn.execute(("INSERT" if new else "INSERT OR REPLACE") + " INTO objects VALUES (?,?,?)",
@@ -198,9 +249,9 @@ class Store:
                 raise SafetyError(f"{kind} already exists: {ident}") from exc
 
     def list(self, kind: str, limit: int = 100, offset: int = 0) -> list[dict]:
-        with self.connect() as conn:
+        with self.read() as conn:
             rows = conn.execute("SELECT body FROM objects WHERE kind=? ORDER BY rowid DESC LIMIT ? OFFSET ?",
-                                (kind, limit, offset)).fetchall()
+                                (kind, limit, offset)).fetchall() if conn else []
         return [json.loads(x[0]) for x in rows]
 
 
@@ -281,8 +332,12 @@ def _file_signature(st: os.stat_result) -> tuple[int, ...]:
             st.st_mtime_ns, st.st_ctime_ns)
 
 
-def snapshot(root: Path, budget: dict, deadline: float) -> dict[str, dict]:
+def snapshot(root: Path, budget: dict, deadline: float, *,
+             file_filter: Callable[[str], bool] | None = None,
+             excluded_dirs: frozenset[str] = frozenset(),
+             coverage: dict | None = None) -> dict[str, dict]:
     """Hash regular files; reject special files, hardlinks, aliases and nested mounts."""
+    operation = "Comparison" if coverage is not None else "Preview"
     result: dict[str, dict] = {}
     folded: set[str] = set()
     dev = root.stat().st_dev
@@ -290,16 +345,17 @@ def snapshot(root: Path, budget: dict, deadline: float) -> dict[str, dict]:
     while stack:
         directory, prefix = stack.pop()
         if time.monotonic() > deadline:
-            raise SafetyError("Preview exceeded the scan time limit.")
+            raise SafetyError(f"{operation} exceeded the scan time limit.")
         with os.scandir(directory) as entries:
             for entry in entries:
                 if time.monotonic() > deadline:
-                    raise SafetyError("Preview exceeded the scan time limit.")
+                    raise SafetyError(f"{operation} exceeded the scan time limit.")
                 rel = f"{prefix}/{entry.name}" if prefix else entry.name
                 if rel.casefold() in folded:
                     raise SafetyError(f"Case-insensitive path collision: {rel}")
                 folded.add(rel.casefold())
-                if entry.name.lower().endswith(RESERVED_SUFFIXES):
+                internal = entry.name.lower().endswith(RESERVED_SUFFIXES)
+                if internal and not (coverage is not None and entry.name.lower().endswith(".ffs_db")):
                     raise SafetyError(f"FreeFileSync internal artifact found; stop other sync jobs first: {rel}")
                 # DirEntry.stat() supplies zero st_dev, st_ino and st_nlink on Windows.
                 # Preserve its reparse-point screening, then use a real no-follow stat
@@ -311,42 +367,60 @@ def snapshot(root: Path, budget: dict, deadline: float) -> dict[str, dict]:
                     raise SafetyError(f"Link, reparse point or nested mount not allowed: {rel}")
                 budget["entries"] -= 1
                 if budget["entries"] < 0:
-                    raise SafetyError("Preview exceeds the configured entry limit.")
+                    raise SafetyError(f"{operation} exceeds the configured entry limit.")
+                if coverage is not None:
+                    coverage["visited_entries"] += 1
                 p = Path(entry.path)
                 if stat.S_ISDIR(st.st_mode):
+                    if coverage is not None and entry.name.casefold() in excluded_dirs:
+                        coverage["excluded_dirs"] += 1
+                        continue
+                    if internal:
+                        raise SafetyError(f"FreeFileSync internal artifact is not a regular file: {rel}")
                     result[rel] = {"type": "dir", "mtime": st.st_mtime_ns, "ino": st.st_ino}
                     stack.append((p, rel))
                 elif stat.S_ISREG(st.st_mode):
+                    if coverage is not None and internal:
+                        coverage["ignored_ffs_db"] += 1
+                        continue
+                    if file_filter is not None and not file_filter(entry.name):
+                        if coverage is not None:
+                            coverage["filtered_files"] += 1
+                        continue
                     if st.st_nlink != 1:
                         raise SafetyError(f"Hardlinked file not allowed: {rel}")
                     budget["bytes"] -= st.st_size
                     if budget["bytes"] < 0:
-                        raise SafetyError("Preview exceeds the configured content hashing budget.")
+                        raise SafetyError(f"{operation} exceeds the configured content hashing budget.")
                     h = hashlib.sha256()
                     with p.open("rb") as f:
                         opened = os.fstat(f.fileno())
                         if (opened.st_dev, opened.st_ino, opened.st_size, opened.st_mtime_ns) != (
                             st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
                         ) or opened.st_nlink != 1 or not stat.S_ISREG(opened.st_mode) or is_link(opened):
-                            raise SafetyError(f"File changed during preview: {rel}")
+                            raise SafetyError(f"File changed during {operation.lower()}: {rel}")
+                        remaining = st.st_size
                         while chunk := f.read(1024*1024):
+                            remaining -= len(chunk)
+                            if remaining < 0:
+                                raise SafetyError(f"File grew during {operation.lower()}: {rel}")
                             h.update(chunk)
                             if time.monotonic() > deadline:
-                                raise SafetyError("Preview exceeded the scan time limit.")
+                                raise SafetyError(f"{operation} exceeded the scan time limit.")
                         end = os.fstat(f.fileno())
                         # Windows can give ctime different semantics for stat(path)
                         # and fstat(fd). Compare handle metadata to the initial handle
                         # metadata, without weakening the change check.
                         if is_link(end) or _file_signature(end) != _file_signature(opened):
-                            raise SafetyError(f"File changed during preview: {rel}")
+                            raise SafetyError(f"File changed during {operation.lower()}: {rel}")
                     # Also re-stat the pathname without following links to catch a
                     # changed/replaced path and compare path metadata like-for-like.
                     try:
                         current = os.stat(p, follow_symlinks=False)
                     except OSError as exc:
-                        raise SafetyError(f"File changed during preview: {rel}") from exc
+                        raise SafetyError(f"File changed during {operation.lower()}: {rel}") from exc
                     if is_link(current) or _file_signature(current) != _file_signature(st):
-                        raise SafetyError(f"File changed during preview: {rel}")
+                        raise SafetyError(f"File changed during {operation.lower()}: {rel}")
                     result[rel] = {"type": "file", "size": st.st_size, "mtime": st.st_mtime_ns,
                                    "sha256": h.hexdigest(), "ino": st.st_ino}
                 else:
@@ -398,10 +472,7 @@ class TextExtractor(HTMLParser):
 class Engine:
     def __init__(self, settings: Settings):
         self.cfg = settings
-        self.store = Store(settings.data_dir)
-        for name in ("jobs", "logs", "versions"):
-            (settings.data_dir / name).mkdir(mode=0o700, exist_ok=True)
-            checked_path(settings.data_dir / name)
+        self.store = Store(settings.data_dir, initialize=False)
 
     def _job(self, ident: str) -> dict:
         return self.store.get("job", valid_id(ident))
@@ -500,8 +571,15 @@ class Engine:
             raise SafetyError("Reserved job identifier prefix.")
         if mode not in ("update", "mirror"):
             raise SafetyError("Only controlled update and mirror rules are supported.")
+        left, right = self.cfg.pair(source, destination)
         with self.store.gate():
-            left, right = self.cfg.pair(source, destination)
+            for name in ("jobs", "logs", "versions"):
+                path = self.cfg.data_dir / name
+                if path.exists() or path.is_symlink():
+                    checked_path(path)
+                else:
+                    path.mkdir(mode=0o700, exist_ok=True)
+                checked_path(path)
             j = {"job_id": job_id, "source": str(left), "destination": str(right),
                  "mode": mode, "created_at": utc(), "xml_format": 23}
             batch, versions, logs = self._paths(j)
