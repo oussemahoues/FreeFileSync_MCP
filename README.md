@@ -2,7 +2,9 @@
 
 A local, Python-based MCP server built on the **standalone FastMCP 3.4.17** framework. It exposes FreeFileSync's batch-job CLI to MCP clients while separating inspection, estimated previews, human authorization, and actual execution.
 
-**Release:** 0.1.0 (integration prototype). Real synchronization is disabled by default.
+**Release:** 0.1.1 (integration prototype). Real synchronization is disabled by default.
+
+Patch 0.1.1 corrects Windows filesystem identity queries and closes SQLite connections deterministically. The MCP tool contract and approval model are unchanged. The CI matrix now runs all platforms independently.
 
 ## What's implemented
 

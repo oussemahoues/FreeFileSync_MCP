@@ -160,10 +160,15 @@ class Store:
         self.lockdb = directory / "gate.sqlite3"
         with self.connect() as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS objects (kind TEXT, id TEXT, body TEXT NOT NULL, PRIMARY KEY(kind,id))")
-        with sqlite3.connect(self.lockdb) as conn:
+        with contextlib.closing(sqlite3.connect(self.lockdb)) as conn, conn:
             conn.execute("CREATE TABLE IF NOT EXISTS gate (n INTEGER)")
-    def connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self.db, timeout=5)
+
+    @contextlib.contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
+        # The sqlite3 connection context manager commits or rolls back, but
+        # does not close the connection. Close it even if a query/commit fails.
+        with contextlib.closing(sqlite3.connect(self.db, timeout=5)) as conn, conn:
+            yield conn
 
     @contextlib.contextmanager
     def gate(self) -> Iterator[None]:
@@ -290,7 +295,12 @@ def snapshot(root: Path, budget: dict, deadline: float) -> dict[str, dict]:
                 folded.add(rel.casefold())
                 if entry.name.lower().endswith(RESERVED_SUFFIXES):
                     raise SafetyError(f"FreeFileSync internal artifact found; stop other sync jobs first: {rel}")
-                st = entry.stat(follow_symlinks=False)
+                # DirEntry.stat() supplies zero st_dev, st_ino and st_nlink on Windows.
+                # Preserve its reparse-point screening, then use a real no-follow stat
+                # for device identity, hardlink count and the subsequent fstat check.
+                if is_link(entry.stat(follow_symlinks=False)):
+                    raise SafetyError(f"Link, reparse point or nested mount not allowed: {rel}")
+                st = os.stat(entry.path, follow_symlinks=False)
                 if is_link(st) or st.st_dev != dev:
                     raise SafetyError(f"Link, reparse point or nested mount not allowed: {rel}")
                 budget["entries"] -= 1

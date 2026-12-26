@@ -13,17 +13,20 @@ test_type_conflict (test_engine.EngineTests.test_type_conflict) ... ok
 test_unapproved_and_single_use (test_engine.EngineTests.test_unapproved_and_single_use) ... ok
 test_unverified_result_and_untrusted_log (test_engine.EngineTests.test_unverified_result_and_untrusted_log) ... ok
 test_update_and_mirror_estimates (test_engine.EngineTests.test_update_and_mirror_estimates) ... ok
-test_handshake_tools_calls_errors_and_restart (test_protocol.ProtocolTest.test_handshake_tools_calls_errors_and_restart) ... [12/26/26 17:07:02] INFO     Starting MCP server 'FreeFileSync  transport.py:255
+test_handshake_tools_calls_errors_and_restart (test_protocol.ProtocolTest.test_handshake_tools_calls_errors_and_restart) ... [12/26/26 17:12:07] INFO     Starting MCP server 'FreeFileSync  transport.py:255
                              MCP' with transport 'stdio'                        
-[12/26/26 17:07:02] Error calling tool 'execute_sync'                           
-[12/26/26 17:07:03] INFO     Starting MCP server 'FreeFileSync  transport.py:255
+[12/26/26 17:12:08] Error calling tool 'execute_sync'                           
+[12/26/26 17:12:10] INFO     Starting MCP server 'FreeFileSync  transport.py:255
                              MCP' with transport 'stdio'                        
 ok
 test_approval_and_recovery_boundaries_documented (test_skill_contract.SkillContractTests.test_approval_and_recovery_boundaries_documented) ... ok
 test_structure_and_trigger_fixtures (test_skill_contract.SkillContractTests.test_structure_and_trigger_fixtures) ... ok
 test_tool_documentation_matches_all_registered_tools (test_skill_contract.SkillContractTests.test_tool_documentation_matches_all_registered_tools) ... ok
+test_regular_files_are_scanned_when_direntry_identity_is_zero (test_windows_compat.WindowsCompatibilityTests.test_regular_files_are_scanned_when_direntry_identity_is_zero) ... ok
+test_reparse_metadata_is_not_ignored (test_windows_compat.WindowsCompatibilityTests.test_reparse_metadata_is_not_ignored) ... ok
+test_sqlite_connections_close_after_normal_and_exceptional_operations (test_windows_compat.WindowsCompatibilityTests.test_sqlite_connections_close_after_normal_and_exceptional_operations) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 5.215s
+Ran 22 tests in 5.884s
 
 OK

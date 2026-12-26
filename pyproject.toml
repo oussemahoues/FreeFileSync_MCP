@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "freefilesync-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local FastMCP server for controlled FreeFileSync batch jobs"
 requires-python = ">=3.11"
 dependencies = ["fastmcp==3.4.17"]
