@@ -1,0 +1,203 @@
+# FreeFileSync MCP
+
+A local, Python-based MCP server built on the **standalone FastMCP 3.4.17** framework. It exposes FreeFileSync's batch-job CLI to MCP clients while separating inspection, estimated previews, human authorization, and actual execution.
+
+**Release:** 0.1.0 (integration prototype). Real synchronization is disabled by default.
+
+## What's implemented
+
+| MCP tool | Behavior |
+|---|---|
+| `list_sync_jobs` | Lists managed jobs and explicitly configured existing batch-job files. |
+| `inspect_sync_job` | Inspects job folders, comparison and deletion rules. Existing files are read-only. |
+| `create_sync_job` | Generates a FreeFileSync XML batch job and a companion GUI comparison configuration. |
+| `preview_sync` | Read-only filesystem scan; persists estimated changes and a short-lived preview identifier. |
+| `execute_sync` | Runs the exact managed batch after interactive operator approval and revalidation. |
+| `get_sync_result` | Reads persisted FreeFileSync exit status and structured JSON results. |
+| `read_sync_log` | Reads a bounded, plain-text excerpt of a verified run log. |
+| `schedule_sync` | Creates a recurring schedule pending operator approval, with estimated-change limits. |
+| `get_sync_preview` | Pages through a saved preview and approval status. |
+| `list_sync_results` | Lists previous runs. |
+| `list_sync_schedules` | Lists schedules and their current state. |
+| `cancel_sync_schedule` | Cancels future scheduled runs; does not terminate a running engine. |
+
+## Install
+
+Requirements:
+
+- Python 3.11 or newer.
+- FreeFileSync installed on the same machine that runs the MCP server.
+- A current FreeFileSync release accepting XML format 23, and preferably the JSON-output CLI documented by FreeFileSync.
+- A local MCP client supporting stdio.
+
+Windows PowerShell:
+
+```powershell
+cd freefilesync-mcp
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+Copy-Item examples\settings.windows.json settings.json
+# Edit settings.json: actual absolute paths, allowed roots and executable.
+.\.venv\Scripts\python.exe -m ffs_mcp --config "$PWD\settings.json" check-config
+```
+
+Linux/macOS:
+
+```bash
+cd freefilesync-mcp
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+cp examples/settings.posix.json settings.json
+# Edit settings.json. On macOS the usual executable is:
+# /Applications/FreeFileSync.app/Contents/MacOS/FreeFileSync
+.venv/bin/python -m ffs_mcp --config "$PWD/settings.json" check-config
+```
+
+The example paths are placeholders. Create the source and destination directories first, and choose an existing path to the real executable. You can set `ffs_executable` to `null` while using the server in preview-only mode.
+
+Set the environment variable `FFS_MCP_CONFIG` to the absolute settings file path to omit `--config`.
+
+### Connect your MCP client
+
+Use the relevant example in `examples/mcp-client.windows.json` or `examples/mcp-client.posix.json` and replace the placeholder paths. The generic configuration uses the virtual environment's Python executable:
+
+```json
+{
+  "mcpServers": {
+    "freefilesync": {
+      "command": "/absolute/path/freefilesync-mcp/.venv/bin/python",
+      "args": ["-m", "ffs_mcp", "--config", "/absolute/path/settings.json", "serve"]
+    }
+  }
+}
+```
+
+Some MCP clients use a different configuration format; the underlying command and arguments remain the same. This is a local **stdio** service; do not expose it through an unauthenticated HTTP proxy. A cloud-only MCP client cannot directly access this local process without a separately secured bridge.
+
+## Controlled first run
+
+1. Leave `execution_enabled` as `false`. Create two disposable test directories inside your allowlists. Add a new source file and a target-only test file.
+2. Ask your MCP client to create a job and preview it. Example arguments (replace paths):
+
+   ```json
+   {"job_id":"test-backup","source":"C:\\TestData\\Source","destination":"D:\\TestBackups\\Target","mode":"update"}
+   ```
+
+   The generated job uses one-way TimeAndSize comparison, explicit difference rules and timestamped versioning of replaced/deleted files. `update` copies source-only and source-newer files without intentionally deleting target-only files; these are explicit difference-based rules, not FreeFileSync's database-based update variant. `mirror` may delete target-only files and overwrite files on the destination.
+
+3. Call `inspect_sync_job` and obtain `native_gui_preview_path`. Open **only the .ffs_gui companion** with the installed FreeFileSync executable to compare the disposable folders natively, e.g.:
+
+   ```powershell
+   & "C:\Program Files\FreeFileSync\FreeFileSync.exe" "C:\path\to\state\jobs\test-backup.ffs_gui"
+   ```
+
+   Confirm that FreeFileSync accepts this format, that the source and target are correct, the intended direction rules are shown, conflicts are understood, versioning points at the protected versioning directory, and no unwanted operation is configured. Do not click Synchronize during comparison. Do not double-click the .ffs_batch file: it may immediately execute the job.
+
+4. If the native comparison matches your intended policy, set `execution_enabled` to `true` in local settings and restart the MCP server. Create a fresh preview. Review it in a trusted local terminal:
+
+   ```bash
+   ffs-mcp --config /absolute/path/settings.json review-preview PREVIEW_ID
+   ffs-mcp --config /absolute/path/settings.json approve-preview PREVIEW_ID
+   ```
+
+   Use the virtual environment's Python with `-m ffs_mcp` instead of `ffs-mcp` if the command isn't on PATH. The approval command displays the full estimated plan and job, and requires typing an exact confirmation phrase in an interactive terminal. It is deliberately not exposed as an MCP tool.
+
+5. Call `execute_sync` with the approved preview ID. Approval is single-use, expires (10 minutes by default), and becomes invalid if the fingerprint of either folder changes. Run first against disposable data and verify the actual output and versioning recovery. Retrieve the result using `get_sync_result` and optional `read_sync_log`.
+
+**No native engine dry-run API:** FreeFileSync documents GUI comparison and batch execution, but not a machine-readable non-destructive plan endpoint. The MCP preview hashes ordinary files and produces a **conservative independent estimate**. It counts any differing same-name file as a possible overwrite, including cases the actual update rule may skip. Different filesystem timestamp resolutions, FreeFileSync conflict handling, global settings, and engine rules can affect actual results. It is not a guarantee of the operations performed. For exact native comparison, use the companion GUI file.
+
+## Scheduling
+
+Scheduling is persistent and works without the MCP client session, provided the worker runs under the appropriate local user's session. Request a schedule through `schedule_sync`:
+
+```json
+{
+  "job_id": "test-backup",
+  "interval_minutes": 60,
+  "max_creates": 100,
+  "max_overwrites": 0,
+  "max_deletes": 0
+}
+```
+
+Then the operator reviews and approves recurring execution (this authorizes future runs, not merely the next one):
+
+```bash
+ffs-mcp --config /absolute/path/settings.json review-schedule SCHEDULE_ID
+ffs-mcp --config /absolute/path/settings.json approve-schedule SCHEDULE_ID
+ffs-mcp --config /absolute/path/settings.json worker --poll-seconds 30
+```
+
+The first execution becomes due after the interval. Every occurrence performs a fresh estimated preview; a change estimate outside any approved cap pauses the schedule. A warning, error, cancellation, timeout, invalid configuration, missing/contradictory JSON result, or failed launch also pauses it. Run results remain in SQLite. Re-create and explicitly approve a replacement schedule after resolving the problem. A schedule left in `running` after an interrupted worker is not automatically retried.
+
+To survive restarts, arrange for the worker process to launch under the same OS user (e.g. Windows Task Scheduler at logon, a user-level service on Linux, or a LaunchAgent on macOS). The worker may require access to the user's graphical environment and mounted destination. Alternatively invoke `worker --once` periodically with an OS scheduler; each call handles at most one due job. The scheduler uses elapsed-minute intervals, not cron expressions or wall-clock calendars. It does not install operating-system schedules itself. The server does not bypass interactive FreeFileSync dialogs or OS credentials.
+
+## Configuration and security model
+
+| Setting | Meaning |
+|---|---|
+| `data_dir` | Private state root, separate from all synchronization roots. SQLite, generated jobs, logs and versions live here. |
+| `source_roots` | Operator-approved directory allowlist for sources. |
+| `destination_roots` | Operator-approved directory allowlist for destinations. |
+| `existing_job_dirs` | Optional non-recursive read-only discovery directories for existing .ffs_batch files. |
+| `ffs_executable` | Trusted absolute path to the installed executable; no tool can modify it or supply extra CLI flags. |
+| `execution_enabled` | Explicit operator opt-in; defaults false. |
+| `max_entries`, `max_hash_bytes`, `scan_timeout` | Preview resource limits; fail closed if exceeded. Hashing can be expensive on large folders. |
+| `run_timeout` | Maximum process runtime in seconds; timeout does not prove the sync was rolled back or that a delegated process stopped. |
+| `approval_ttl_seconds` | Lifetime of a one-time preview approval, counted from preview creation. |
+
+The server rejects nested or identical folder pairs, unsupported path expressions, symlinks/junctions/reparse points, nested filesystem mounts detected by device ID, hardlinks, special files, case-only name differences, file/directory type conflicts, and FreeFileSync internal artifacts. Empty-source mirrors against nonempty targets are blocked. The server validates job bytes before execution. A SQLite gate serializes server/worker mutation and execution on the same state database. It launches the configured executable with an argument vector, not a shell. Logs are restricted to recorded paths within controlled log directories.
+
+**Trust boundary and limitations:**
+
+- The operator's settings, executable, state directory and OS account are trusted. Use restrictive OS ACLs. Tool-level authorization is not an isolation boundary against an agent with general shell access as the same user, or a malicious local process.
+- Keep both source and target quiescent from preview until execution finishes. Scans and rechecks are not a filesystem transaction, and concurrent external writes or mount substitutions remain a time-of-check/time-of-use risk. Estimated counts are guardrails, not enforceable engine quotas.
+- Real FreeFileSync behavior and versioning recovery must be checked on the target installation. Make an independent backup first, especially before mirror mode. Version storage is local to the state directory; plan disk capacity and retention independently.
+- The controlled engine supports **one local/mounted folder pair, update or mirror**. Two-way database reconciliation, native remote protocols such as SFTP/GDrive, custom filters/rules and arbitrary imported jobs are deliberately excluded from execution because the independent preview cannot reliably authorize them. Existing jobs are discoverable and inspectable, but must be recreated under the controlled rules before running.
+- The XML generation targets format 23 based on observed FreeFileSync configurations. It has not been validated against a real executable in this build environment. Do not enable execution until the disposable-folder native test succeeds.
+- Older FreeFileSync builds may return exit codes without JSON. Such outcomes are explicitly `unverified`, not successful.
+- A sync may take longer than the MCP client's request deadline. If the request times out or disconnects, check recorded results and the actual engine before retrying. Do not treat an interrupted/running record as proof nothing happened.
+- The worker runs only when launched and OS/user/session prerequisites are satisfied. No OS scheduler, service, or background process is installed by the MCP tools.
+- The SQLite history, generated previews and versioning store are retained; manage their retention manually. Keep the private settings/state out of Git and don't grant other applications access to them.
+
+## Project layout
+
+```text
+src/ffs_mcp/
+  core.py       configuration, SQLite, XML generator, filesystem estimator, execution, scheduling
+  server.py     FastMCP tools and validation
+  cli.py        CLI server, operator approval, scheduler worker
+  __main__.py   python -m ffs_mcp
+tests/          unit, process-boundary and MCP stdio protocol tests
+examples/       settings and client registration examples
+.github/        Windows, Linux and macOS CI workflow (runs on push)
+```
+
+## Test and verify
+
+After installation:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The suite tests XML generation, approval enforcement and consumption, drift detection, config tampering, path safety, scheduling caps, log handling, status mapping, timeout, external job inspection, a mock local process, and an actual MCP stdio handshake/list/call/error/reconnect. It does **not** execute the real FreeFileSync app; the disposable-folder installation test above is required.
+
+## Reference
+
+- [FreeFileSync command line](https://freefilesync.org/manual.php?topic=command-line)
+- [FreeFileSync scripting and JSON result](https://freefilesync.org/manual.php?topic=scripting)
+- [FreeFileSync synchronization modes](https://freefilesync.org/manual.php?topic=synchronization-settings)
+- [FreeFileSync batch scheduling](https://freefilesync.org/manual.php?topic=schedule-batch-jobs)
+- [FreeFileSync versioning](https://freefilesync.org/manual.php?topic=versioning)
+- [FastMCP framework](https://gofastmcp.com/docs/getting-started/welcome)
+
+No GitHub repository is required to install or use this package. It is structured for publishing to a repository later. Choose a license before public distribution.
+
+## Companion Agent Skill
+
+The [FreeFileSync MCP Operator skill](skills/freefilesync-mcp/SKILL.md) is bundled as a portable skill source. It teaches a compatible agent how to discover jobs, estimate changes, surface mirror risks, request separate operator approval, check actual execution results, and manage recurring schedules without bypassing validation.
+
+The skill does not install the FreeFileSync executable, expose a cloud endpoint, or automatically grant access to files. Configure the local MCP server separately using the installation guide above. Copy or install only the `skills/freefilesync-mcp/` directory using your AI client's supported skill installation mechanism. See its [operational framework](skills/freefilesync-mcp/references/framework.md) for the versioned tool contract, lifecycle and decision rules.
+
+The bundled skill has been structurally validated and checked against the server's tool contract; native FreeFileSync integration and real-host trigger/behavior evaluation remain independent checks.
