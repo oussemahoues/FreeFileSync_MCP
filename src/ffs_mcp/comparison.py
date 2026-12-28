@@ -62,6 +62,7 @@ def compare_folders(
         raise SafetyError("A nonzero offset requires the preceding comparison fingerprint.")
     allowed_ext = _names(extensions, extensions=True)
     excluded = _names(exclude_dir_names, extensions=False)
+    settings = settings.refreshed()
     roots = (checked_path(left), checked_path(right))
     for root in roots:
         settings.require_allowed(root, "comparison_roots")

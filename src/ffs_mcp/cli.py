@@ -35,8 +35,8 @@ def main(argv: list[str] | None=None) -> int:
     sub=parser.add_subparsers(dest="command",required=True)
     sub.add_parser("serve",help="Run FastMCP stdio server.")
     sub.add_parser("check-config",help="Validate local settings and allowed directories.")
-    p=sub.add_parser("allow-folder",help="Allow read-only comparison of one more folder.")
-    p.add_argument("path")
+    p=sub.add_parser("allow-folder",help="Allow read-only comparison of more folders.")
+    p.add_argument("paths",nargs="+",metavar="path")
     p.add_argument("--compare-only",action="store_true",required=True,
                    help="Required: states that this grants comparison, never synchronization.")
     for name in ("review-preview","approve-preview"):
@@ -68,17 +68,17 @@ def main(argv: list[str] | None=None) -> int:
                   "executable":str(engine.cfg.executable) if engine.cfg.executable else None})
             return 2 if engine.cfg.unavailable else 0
         elif args.command=="allow-folder":
-            grant=plan_grant(engine.cfg,args.path)
+            grant=plan_grant(engine.cfg,args.paths)
             if grant is None:
-                show({"status":"already_allowed","path":args.path,"settings_path":str(engine.cfg.config_path)})
+                show({"status":"already_allowed","paths":args.paths,"settings_path":str(engine.cfg.config_path)})
                 return 0
             show({"settings_path":str(engine.cfg.config_path),"setting":"comparison_roots",
-                  "add":str(grant.path),"comparison_roots":grant.comparison_roots,
+                  "add":[str(x) for x in grant.paths],"comparison_roots":grant.comparison_roots,
                   "existing_sync_folders_copied":grant.copied_defaults,
-                  "effect":"Read-only comparison of this folder and everything below it. No synchronization rights."})
-            confirm("read-only comparison of this folder",str(grant.path))
+                  "effect":"Read-only comparison of these folders and everything below them. No synchronization rights."})
+            confirm("read-only comparison",str(grant.paths[0]) if len(grant.paths)==1 else f"{len(grant.paths)} FOLDERS")
             apply_grant(engine.cfg,grant)
-            show({"status":"allowed","path":str(grant.path),"next_step":"Restart the MCP server."})
+            show({"status":"allowed","paths":[str(x) for x in grant.paths],"next_step":"Repeat the comparison. No restart is needed."})
         elif args.command in {"review-preview","approve-preview"}:
             ident=valid_id(args.preview_id,HEX_ID)
             p=engine.store.get("preview",ident)

@@ -18,7 +18,7 @@ import tempfile
 import time
 import uuid
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -40,6 +40,10 @@ PLAN_WARNING = ("Independent, conservative filesystem estimate, NOT a native Fre
 
 class SafetyError(ValueError):
     """Rejected operation with a user-facing reason."""
+
+
+class NotAllowed(SafetyError):
+    """A folder outside the comparison allowlist, which the user can add."""
 
 
 class UnavailablePath(SafetyError):
@@ -173,7 +177,7 @@ def bounded_int(value: Any, name: str, lo: int, hi: int) -> int:
 
 SETTING_KEYS = ("data_dir", "source_roots", "destination_roots", "comparison_roots", "existing_job_dirs",
                 "ffs_executable", "execution_enabled", "max_entries", "max_hash_bytes", "scan_timeout",
-                "run_timeout", "approval_ttl_seconds")
+                "run_timeout", "approval_ttl_seconds", "ask_to_allow_folders")
 
 
 def parse_settings(raw: bytes) -> dict:
@@ -206,7 +210,8 @@ class Settings:
     approval_ttl: int = 600
     comparison_roots: tuple[Path, ...] = ()
     config_path: Path | None = None
-    unavailable: tuple[Path, ...] = ()  # Configured paths that could not be reached at startup.
+    unavailable: tuple[Path, ...] = ()  # Configured paths that could not be reached when loaded.
+    ask_to_allow_folders: bool = True
 
     @classmethod
     def load(cls, path: str | Path) -> "Settings":
@@ -244,6 +249,9 @@ class Settings:
         enabled = d.get("execution_enabled", False)
         if type(enabled) is not bool:
             raise SafetyError("execution_enabled must be boolean.")
+        ask = d.get("ask_to_allow_folders", True)
+        if type(ask) is not bool:
+            raise SafetyError("ask_to_allow_folders must be boolean.")
         exe = configured(d["ffs_executable"], "file") if d.get("ffs_executable") else None
         if enabled and (not exe or not source or not destination):
             raise SafetyError("Execution requires a trusted FreeFileSync executable and synchronization roots.")
@@ -253,7 +261,22 @@ class Settings:
                    bounded_int(d.get("scan_timeout", 180), "scan_timeout", 1, 3600),
                    bounded_int(d.get("run_timeout", 3600), "run_timeout", 1, 86400),
                    bounded_int(d.get("approval_ttl_seconds", 600), "approval_ttl_seconds", 60, 3600),
-                   comparison_roots=comparison, config_path=p, unavailable=tuple(dict.fromkeys(unavailable)))
+                   comparison_roots=comparison, config_path=p, unavailable=tuple(dict.fromkeys(unavailable)),
+                   ask_to_allow_folders=ask)
+
+    def refreshed(self) -> "Settings":
+        """These settings with the comparison list as it is in the file now, so changing it needs no restart.
+
+        Everything that concerns synchronization keeps the value loaded at startup.
+        """
+        if not self.config_path:
+            return self
+        try:
+            now = Settings.load(self.config_path)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise SafetyError(f"The settings file cannot be used, so no folder is allowed: {self.config_path}: {exc}") from exc
+        return replace(self, comparison_roots=now.comparison_roots, ask_to_allow_folders=now.ask_to_allow_folders,
+                       unavailable=tuple(dict.fromkeys(self.unavailable+now.unavailable)))
 
     def require_allowed(self, path: Path, key: str) -> None:
         """Reject a checked path outside the roots in setting `key`, and say how the operator can allow it."""
@@ -265,11 +288,11 @@ class Settings:
             if within(path, root):
                 return
         if key == "comparison_roots":
-            raise SafetyError(
+            raise NotAllowed(
                 f"Path outside configured comparison allowlist: {path}. The setting is \"comparison_roots\" in "
                 f"{self.config_path}. To allow read-only comparison, the operator runs this in their own terminal: "
                 f"{operator_command(self.config_path, 'allow-folder', shell_quote(str(path)), '--compare-only')} "
-                "and then restarts the MCP server.")
+                "and then repeats the request. No restart is needed.")
         raise SafetyError(
             f"Path outside configured allowlist: {path}. The setting is \"{key}\" in {self.config_path}. To allow "
             "synchronization, the operator adds the folder to that list and then restarts the MCP server.")

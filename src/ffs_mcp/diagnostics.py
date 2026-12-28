@@ -208,6 +208,12 @@ def _state_status(settings):
 def check_health(settings: Settings):
     """Read-only static preflight: current roots, state location/headers, executable metadata."""
     scope={}
+    warnings=[]
+    try:
+        settings=settings.refreshed()
+    except SafetyError as exc:  # No comparison is possible until the file is repaired.
+        warnings.append(str(exc))
+    file_usable=not warnings
     execution_enabled=settings.execution_block() is None
     for name in ("comparison_roots","source_roots","destination_roots","existing_job_dirs"):
         scope[name]=[_root_status(p) for p in getattr(settings,name)]
@@ -215,7 +221,7 @@ def check_health(settings: Settings):
         return bool(scope[name]) and all(x["status"]=="accessible" for x in scope[name])
     state=_state_status(settings)
     version=get_ffs_version(settings)
-    comparison_ready=available("comparison_roots")
+    comparison_ready=file_usable and available("comparison_roots")
     sync_configured=bool(settings.source_roots and settings.destination_roots)
     native_present=version["status"] in ("observed","unknown")
     expected_format={"Windows":"pe","Darwin":"mach_o","Linux":"elf"}.get(platform.system())
@@ -225,8 +231,7 @@ def check_health(settings: Settings):
                and available("destination_roots") and state["status"]!="invalid" and native_present
                and version["executable_access_hint"] is True and format_hint
                and version["product_name_matches_freefilesync"] is not False)
-    warnings=[]
-    if not comparison_ready and settings.comparison_roots:
+    if settings.comparison_roots and not available("comparison_roots"):
         warnings.append("Some configured comparison roots are unavailable.")
     for key in ("source_roots","destination_roots","existing_job_dirs"):
         if scope[key] and not available(key):

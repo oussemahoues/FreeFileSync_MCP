@@ -71,7 +71,7 @@ class SkillContractTests(unittest.TestCase):
         body=(SKILL/"SKILL.md").read_text(encoding="utf-8")
         section=body.split("### OP09",1)[1].split("\n### ",1)[0].split("\n## ",1)[0]
         for marker in ("Stop","allow-folder","--compare-only","settings_path","Ask before using another method",
-                       "Never run"):
+                       "Never run","Only the user answers","No restart"):
             self.assertIn(marker,section)
 
 if __name__=="__main__":

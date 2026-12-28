@@ -63,6 +63,7 @@ class Family:
         _boolean(include_attachments, "include_attachments")
         self.ext = _names(extensions, extensions=True)
         excluded = _names(exclude_dir_names, extensions=False)
+        settings = settings.refreshed()
         self.roots = []
         for raw in folders:
             if not isinstance(raw, str) or not 1 <= len(raw) <= 2048:

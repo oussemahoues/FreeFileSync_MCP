@@ -4,7 +4,7 @@ A local, Python-based MCP server built on the **standalone FastMCP 3.4.17** fram
 
 **Release:** 0.3.0 (integration prototype). Real synchronization is disabled by default.
 
-**Unreleased, after 0.3.0:** a timeout now stops FreeFileSync's whole process tree; schedules can be cancelled during a run and recover from interruptions and database errors; `execution_enabled: false` applies without a restart; missing folders no longer stop the server; `allow-folder` adds a comparison folder from the terminal. **Unknown setting names are now rejected**, so run `check-config` after upgrading.
+**Unreleased, after 0.3.0:** a timeout now stops FreeFileSync's whole process tree; schedules can be cancelled during a run and recover from interruptions and database errors; `execution_enabled: false` applies without a restart; missing folders no longer stop the server; a comparison that needs a new folder asks you in the chat, or use `allow-folder` in a terminal; no restart is needed. **Unknown setting names are now rejected**, so run `check-config` after upgrading.
 
 Version 0.3.0 adds seven read-only tools: bounded multi-copy comparison, duplicate inventory, explainable ranking, merge-candidate evidence, health, version and capability diagnostics. No native engine launch or state mutation is involved.
 
@@ -140,13 +140,15 @@ Comparison-only settings (use existing operator-selected directories, not a volu
 
 Existing configs automatically use the union of source and destination roots when `comparison_roots` is omitted. If specified, that list is the entire comparison allowlist; an empty list disables comparison. It never grants synchronization permissions.
 
-To allow one more folder, run this in your own terminal. It shows the resulting list and asks you to type a confirmation phrase; there is deliberately no MCP tool for it. Restart the MCP server afterwards.
+**Allowing another folder:** ask for the comparison. If a folder is not in the list yet, the server asks you in the chat; choose **Allow** and the same comparison continues. The folder is remembered in `comparison_roots`. The question goes to you through your client, not to the AI, and there is deliberately no tool or tool argument that answers it. It never allows synchronization.
+
+This needs a client that supports MCP elicitation. If yours is set up to accept such questions automatically, nobody really confirms them: turn them off with `"ask_to_allow_folders": false`. Without the question, the refusal contains this command for your own terminal, which accepts several folders and asks for a confirmation phrase:
 
 ```powershell
-ffs-mcp --config C:\path\to\settings.json allow-folder "D:\OldVault" --compare-only
+ffs-mcp --config C:\path\to\settings.json allow-folder "D:\OldVault" "E:\Archive" --compare-only
 ```
 
-If `comparison_roots` did not exist, the command first copies your source and destination folders into it, because the setting replaces that default. Error messages for refused folders contain the exact command.
+If `comparison_roots` did not exist, your source and destination folders are first copied into it, because the setting replaces that default. Changes to the list, including removals and edits by hand, apply to the next comparison without a restart. If the settings file cannot be read, comparison is refused until it is repaired.
 
 Both sync root lists can be omitted for comparison-only use. Startup and empty inventory reads do not create state.
 
@@ -240,12 +242,13 @@ To survive restarts, arrange for the worker process to launch under the same OS 
 | Setting | Meaning |
 |---|---|
 | `data_dir` | Private state root, separate from all comparison and synchronization roots. Created only when a state mutation requires it. SQLite, generated jobs, logs and versions live here. |
-| `comparison_roots` | Optional explicit allowlist for both comparison sides; defaults to the union of source/destination roots. Does not grant sync rights. |
+| `comparison_roots` | Optional explicit allowlist for both comparison sides; defaults to the union of source/destination roots. Does not grant sync rights. Re-read before every comparison. |
+| `ask_to_allow_folders` | Whether the server may ask you in the chat to allow a comparison folder that is not listed; defaults true. Re-read before every comparison. |
 | `source_roots` | Operator-approved directory allowlist for sources. |
 | `destination_roots` | Operator-approved directory allowlist for destinations. |
 | `existing_job_dirs` | Optional non-recursive read-only discovery directories for existing .ffs_batch files. |
 | `ffs_executable` | Trusted absolute path to the installed executable; no tool can modify it or supply extra CLI flags. |
-| `execution_enabled` | Explicit operator opt-in; defaults false. Re-read before every run: `false`, or an unreadable settings file, blocks new runs at once in a running server or worker, but does not stop a run in progress. Turning it on, and every other setting, needs a restart. |
+| `execution_enabled` | Explicit operator opt-in; defaults false. Re-read before every run: `false`, or an unreadable settings file, blocks new runs at once in a running server or worker, but does not stop a run in progress. Turning it on, and every other setting not marked as re-read, needs a restart. |
 | `max_entries`, `max_hash_bytes`, `scan_timeout` | Preview resource limits; fail closed if exceeded. Hashing can be expensive on large folders. |
 | `run_timeout` | Maximum process runtime in seconds; on timeout FreeFileSync and all processes it started are stopped. This does not roll back a partial sync, and can leave `sync.ffs_lock` or `.ffs_tmp` files, which block new previews until you have checked and deleted them. |
 | `approval_ttl_seconds` | Lifetime of a one-time preview approval, counted from preview creation. |

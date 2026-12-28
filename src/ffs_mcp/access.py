@@ -1,8 +1,13 @@
-"""Operator-only change of the comparison allowlist. Used by the CLI, never by an MCP tool."""
+"""Change of the comparison allowlist, only after a person confirmed it.
+
+The CLI asks in the operator's terminal and the server asks through the client's own dialog.
+No MCP tool or tool argument can confirm it.
+"""
 from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 import uuid
 from dataclasses import dataclass
@@ -13,18 +18,23 @@ from .core import SafetyError, Settings, checked_path, overlap, parse_settings, 
 
 @dataclass(frozen=True)
 class Grant:
-    path: Path
+    paths: tuple[Path, ...]
     comparison_roots: list[str]
     copied_defaults: bool
     original: bytes
 
 
-def plan_grant(settings: Settings, raw: str) -> Grant | None:
-    """Prepare read-only comparison of one more folder; None when it is already allowed."""
-    path = checked_path(raw)
-    if path == Path(path.anchor) or overlap(path, settings.data_dir):
-        raise SafetyError(f"A volume root, or a folder overlapping the server state, cannot be allowed: {path}")
-    if any(within(path, root) for root in settings.comparison_roots):
+def plan_grant(settings: Settings, folders: list[str]) -> Grant | None:
+    """Prepare read-only comparison of more folders; None when all are already allowed."""
+    settings = settings.refreshed()
+    paths: list[Path] = []
+    for raw in folders:
+        path = checked_path(raw)
+        if path == Path(path.anchor) or overlap(path, settings.data_dir):
+            raise SafetyError(f"A volume root, or a folder overlapping the server state, cannot be allowed: {path}")
+        if not any(within(path, root) for root in (*settings.comparison_roots, *paths)):
+            paths.append(path)
+    if not paths:
         return None
     original = settings.config_path.read_bytes()
     current = parse_settings(original)
@@ -32,10 +42,10 @@ def plan_grant(settings: Settings, raw: str) -> Grant | None:
     copied = "comparison_roots" not in current
     roots = current["comparison_roots"] if not copied else list(dict.fromkeys(
         current.get("source_roots", []) + current.get("destination_roots", [])))
-    if len(roots) >= 32:
+    if len(roots)+len(paths) > 32:
         raise SafetyError("comparison_roots can hold at most 32 folders. Edit the list in "
                           f"{settings.config_path}, for example to use a common parent folder.")
-    return Grant(path, [*roots, str(path)], copied, original)
+    return Grant(tuple(paths), [*roots, *map(str, paths)], copied, original)
 
 
 # Access denied, sharing violation, "unable to remove the file to be replaced".
@@ -75,3 +85,14 @@ def apply_grant(settings: Settings, grant: Grant) -> None:
         raise SafetyError("The settings file changed while waiting for approval. Nothing was written; run the command again.")
     updated = parse_settings(grant.original) | {"comparison_roots": grant.comparison_roots}
     _replace_content(target, (json.dumps(updated, indent=2, ensure_ascii=False)+"\n").encode("utf-8"))
+
+
+_grant_lock = threading.Lock()
+
+
+def grant_confirmed(settings: Settings, paths: tuple[Path, ...]) -> None:
+    """Add folders the user has just confirmed, keeping any other edit made to the file meanwhile."""
+    with _grant_lock:
+        grant = plan_grant(settings, [str(path) for path in paths])
+        if grant:
+            apply_grant(settings, grant)

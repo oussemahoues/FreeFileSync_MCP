@@ -23,7 +23,7 @@ class FolderAccessTests(Workspace):
         cfg = self.engine().cfg
         for message in (self.refused(compare_folders, cfg, str(self.src), str(self.other)),
                         self.refused(compare_multiple_folders, cfg, [str(self.src), str(self.other)])):
-            for part in (str(self.conf), "comparison_roots", "allow-folder", str(self.other), "--compare-only", "restart"):
+            for part in (str(self.conf), "comparison_roots", "allow-folder", str(self.other), "--compare-only", "No restart is needed"):
                 self.assertIn(part, message)
 
     def test_sync_refusal_names_file_and_the_right_setting(self):

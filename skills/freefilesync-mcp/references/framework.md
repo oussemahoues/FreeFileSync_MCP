@@ -105,7 +105,7 @@ Status interpretation: only matching FreeFileSync JSON and corresponding exit co
 | S3 expired, changed or reused preview | Reject execution and re-preview. |
 | S4 timeout after launch | Inspect persisted run and installed engine; no automatic retry. |
 | S5 approved scheduled run exceeds cap | Worker pauses; agent reports mismatch and asks operator for resolution. |
-| S10 folder refused | Stop, relay the settings file, setting and `allow-folder` command, and ask before using another method; never run the command. |
+| S10 folder refused | For a comparison the server asks the user itself; if that is declined or not possible, stop, relay the settings file, setting and `allow-folder` command, and ask before using another method; never run the command or answer the question. |
 | S6 external job | Inspect only; propose controlled recreation for supported mode. |
 | S7 tool unavailable | Explain missing local MCP registration; do not replace by shell copying or guess paths. |
 | S9 read-only vault comparison with zero jobs | Use `compare_folders`, report filtered counts and potential moves; no state writes. |
