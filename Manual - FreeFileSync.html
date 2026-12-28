@@ -1,0 +1,3618 @@
+<!DOCTYPE html>
+<!-- saved from url=(0045)https://freefilesync.org/manual.php?topic=all -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="author" content="Zenju">
+	<meta property="og:title" content="FreeFileSync">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://freefilesync.org/">
+	<meta property="og:image" content="https://freefilesync.org/images/FreeFileSync.png">
+	<meta property="og:description" content="Download FreeFileSync 14.14. FreeFileSync is a free open source data backup software that helps you synchronize files and folders on Windows, Linux and macOS.">
+	<meta property="og:site_name" content="FreeFileSync.org">
+
+	<link rel="icon" type="image/x-icon" href="https://freefilesync.org/images/freefilesync.ico">
+
+	
+	<link href="https://freefilesync.org/news-feed.php" rel="alternate" type="application/atom+xml" title="FreeFileSync News Feed">
+
+	<style>
+				*
+{
+    margin:  0;
+    padding: 0;
+}
+
+h1
+{
+    display: inline-block;
+	vertical-align: middle;
+}
+
+h2
+{
+	font-size: 26px;
+	font-weight: normal;
+	margin: 10px 0;
+    text-align: left;
+}
+
+h3
+{
+	font-size: 22px;
+	font-weight: normal;
+	margin: 10px 0;
+    text-align: left;
+}
+
+html
+{
+    text-align: center;
+	background: linear-gradient(white, #e6e6e6 800px);
+}
+
+body
+{
+    min-height: 100vh;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+
+	font-family: -apple-system, 'Segoe UI', Arial, Tahoma, Helvetica, sans-serif;
+    /*-> Arial: Ubuntu/FireFox bug with padded input control and THB or TRY currency symbols => seems fixed */
+    font-size: 16px;
+    line-height: 150%;
+    color: black;
+	background: linear-gradient(to right, #ededed, #c9d7ce);
+    box-shadow: 1px 1px 4px #888;
+}
+
+a
+{
+  color: #006ecd;
+}
+
+a:hover
+{
+	color: #4ae;
+}
+
+a:visited
+{
+    color: #4b279b;
+}
+
+.direct-download-link
+{
+	text-decoration: none;
+	font-weight: bold;
+	font-size: 110%;
+
+    /*Fix "Clickable elements too close together" */
+    display: block;
+    margin-bottom: 1px;
+}
+
+a.direct-download-link:hover
+{
+	text-decoration: underline;
+}
+
+a.direct-download-link:visited
+{
+    color: #006ecd; /*same color as default!*/
+}
+
+a.ffs-download-button
+{
+    display: inline-block;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    color: #000;
+    text-decoration: none;
+    outline: none;
+    background: linear-gradient(#1fa526, #7bff4b 60%);
+    border-radius: 5px;
+    border: 2px solid #3f3e3e;
+    box-shadow: 1px 1px 2px #888;
+    padding: 3px 55px;
+}
+a.ffs-download-button:hover
+{
+    box-shadow: 0px 0px 0px 4px #4ae
+}
+
+#centerArea
+{
+    flex-grow: 1;
+	background: url(/images/background-logo.png) no-repeat;
+	background-position: 20px 125px;
+}
+
+.topnav
+{
+    display: none;
+    margin: 0 10px;
+    text-align: left;
+}
+
+header
+{
+    background: linear-gradient(30deg, rgb(21, 161, 29), rgb(85, 186, 102), white 36%);
+    border-radius: 5px;
+    box-shadow: 2px 2px 3px #888;
+    margin: 10px 20px;
+}
+
+footer
+{
+    flex-shrink: 0; /*as child of body*/
+    border-top: 1px solid #AAA;
+    padding: 10px 0;
+    display: flex; /*for child elements*/
+    gap: 10px;
+}
+
+footer a
+{
+    font-weight: 600;
+    text-decoration: none;
+}
+
+section
+{
+    width: 748px; /*make exact room for banner: leaderboard (728 x 90) + 20px margin */
+    margin-bottom: 10px;
+	text-align: left;
+	overflow: hidden;
+}
+
+.sub-section
+{
+	box-shadow: 2px 2px 3px #888;
+	border-radius: 5px;
+	background-color: white;
+	padding: 10px 0;
+	margin: 0 20px 10px 0; /*coordinate right margin with leaderboard size (728x90)!!! */
+}
+
+.center-parent
+{
+    position: relative;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.section-banner
+{
+    /*min-height: 90px; width: 728px; -> support Google ad size optimization*/
+    line-height: 0;
+	background: rgba(255, 255, 255, 0.6); /* #fffa, #ffffffaa forms not working in Chrome!*/
+    margin: 0 20px 10px 0;
+}
+
+.inline-banner
+{
+    /*min-height: 90px; width: 728px; -> support Google ad size optimization*/
+    line-height: 0;
+}
+
+.floating-banner
+ {
+     min-width: 336px; /*support 336 x 280, large rectangle*/
+     /*min-height: 250px; -> support Google ad size optimization*/
+     float: right;
+     margin-left: 5px;
+     line-height: 0;
+ }
+
+ /* #header-banner
+ {
+     line-height: 0;
+ 	background: rgba(255, 255, 255, 0.6);
+     margin: 0 20px 10px 0;
+ } */
+
+a.header-url-area
+{
+	display: block;
+	text-decoration: none;
+	outline: none;
+    padding: 3px 0;
+}
+
+.header-logo
+{
+	vertical-align: middle;
+	margin-right: 5px;
+}
+
+.header-label
+{
+    background: linear-gradient(to right, #1da514, #7ff62b, #80e642);
+    /*http://nimbupani.com/using-background-clip-for-text-with-css-fallback.html*/
+    -webkit-background-clip: text; /*still required by Chrome*/
+    /*background-clip: text; -> W3C validation error!*/
+    color: transparent;
+    -webkit-text-stroke: 1px #888;
+    font-size: 52px;
+    line-height: 52px;
+}
+
+/* IE11-specific hackery: no support for "background-clip: text" */
+@media all and (-ms-high-contrast: none), (-ms-high-contrast: active)
+{
+	.header-label
+	{
+        color: #3eb334;
+		background: inherit;
+	}
+}
+
+.header-description
+{
+    font-family: 'Indie Flower', cursive;
+    font-size: 21px;
+    line-height: 32px;
+	color: #777;
+    display: block;
+}
+
+.noselect
+{
+    -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+    -khtml-user-select: none; /* Konqueror HTML */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer/Edge */
+    user-select: none; /* Non-prefixed version, currently supported by Chrome and Opera */
+}
+
+.screen-snippet
+{
+	box-shadow: 1px 1px 2px #888;
+    max-width: 100%;
+    height: auto;
+}
+
+.description
+{
+	padding: 0 30px;
+	text-align: justify;
+}
+
+.content-padding
+{
+    padding: 0 30px;
+}
+
+.content-margin
+{
+    margin: 0 30px;
+}
+
+half-line
+{
+    height: 0.5em; 
+    display: block;
+}
+
+.horizontal-line
+{
+	border-bottom: 1px solid #AAA;
+	margin: 10px 0;
+}
+
+nav
+{
+	float:left;
+	margin: 0px 15px 20px 20px;
+}
+
+
+.menu-links a
+{
+	box-shadow: 1px 1px 2px #888;
+	/*bug Safari incorrectly considers the color part of fully transparent ARGB colors! => use rgba(255, 255, 255, 0)); => seems fixed?*/
+    background: linear-gradient(to right, white, rgba(255, 255, 255, 0));
+	border-radius: 3px;
+	outline: none;
+    margin-bottom: 8px;
+    text-decoration: none;
+}
+
+.menu-links a:hover
+{
+	background: linear-gradient(to right, rgba(1, 129, 0, 0.30), rgba(54, 205, 12, .30), rgba(225, 254, 188, .30));
+}
+
+.topnav .menu-links a
+{
+	display: inline-block;
+}
+
+nav .menu-links a
+{
+	display: block;
+    font-weight: 300;
+}
+
+nav a.download-link,
+nav a.forum-link
+{
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+nav a.forum-link
+{
+    margin-right: 8px;
+	line-height: 90%;
+}
+
+a.donation-link,
+a.thank-you-link
+{
+	border: solid 2px #99aabb;
+	box-shadow: 3px 3px 4px #777;
+    background: #f8f8f8;
+}
+
+body#about       a.about-link,
+body#videos      a.videos-link,
+body#screenshots a.screenshots-link,
+body#download    a.download-link,
+body#faq         a.faq-link,
+body#manual      a.manual-link,
+body#archive     a.archive-link,
+body#vision      a.vision-link,
+body#thank-you   a.thank-you-link
+{
+	box-shadow: 3px 3px 2px 1px #777;
+	background: linear-gradient(to right, rgb(1, 129, 0), rgb(54, 205, 12), rgb(225, 254, 188));
+    /*font-weight: initial;*/
+}
+
+.menu-label
+{
+	display: inline-block;
+    color: black;
+	font-size: 20px;
+    text-shadow: #fff 1px 1px 1px;
+    padding: 10px;
+}
+
+nav .donation-link .menu-label
+{
+    padding: 0;
+}
+
+nav .thank-you-link .menu-label
+{
+    font-size:initial;
+    padding: 5px;
+    max-width: 280px
+}
+
+.menu-label-description
+{
+	font-size: 70%;
+}
+
+.changelog-header
+{
+	font-size: 16px;
+}
+
+section ul, section ol
+{
+	padding-left: 20px;
+}
+
+a.social-button
+{
+	display: inline-block !important;
+	line-height: 0;
+	padding: 3px;
+}
+a.social-button:hover
+{
+	background-color: #4ae
+}
+
+.accordion-button
+{
+    background-color: #eee;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    transition: 0.2s;
+	white-space: normal;
+}
+.accordion-button.pressed,
+.accordion-button:hover
+{
+    background-color: #ddd;
+}
+.accordion-button:after
+{
+    content: '\02795'; /* Unicode character for "plus" sign (+) */
+    color: #777;
+    float: right;
+    margin-left: 5px;
+}
+.accordion-button.pressed:after
+{
+    content: "\2796"; /* Unicode character for "minus" sign (-) */
+}
+
+
+/*remove dotted selection border on FireFox*/
+button::-moz-focus-inner
+{
+	border: 0;
+}
+
+input::-moz-focus-inner
+{
+	border: 0;
+}
+
+a.thumbnail
+{
+	display:inline-block;
+	padding: 4px;
+	line-height: 0;
+	border-radius: 6px;
+}
+a.thumbnail:hover
+{
+	background-color:#4ae
+}
+
+.link-image-left
+{
+    vertical-align: middle;
+    padding-right: 5px;
+}
+
+.highlight-border
+{
+    display: inline-block;
+    padding: 2px;
+    border-radius: 3px;
+    outline: none;
+}
+.highlight-border:hover
+{
+    box-shadow: 0px 0px 0px 3px #4ae
+}
+
+.command-line
+{
+    text-align: left;
+    font-family: 'Courier New', Courier, monospace;
+}
+.command-line-wrapped
+{
+    text-align: left;
+    font-family: 'Courier New', Courier, monospace;
+    text-indent: -30px;
+    margin-left: 30px;
+    overflow-wrap: anywhere;
+}
+.file-path
+{
+    text-align: left;
+    font-family: Consolas, 'Courier New', Courier, monospace;
+}
+
+.command-line-comment
+{
+	color: #808080;
+	font-weight: bold;
+	font-style: italic;
+}
+
+.external-link
+{
+    background: url(/images/external-link.svg) no-repeat 0 5px;
+    background-size: .9em;
+    padding-left: 1.1em;
+}
+/* alternative? this is patently insane! https://stackoverflow.com/a/53336754 https://codepen.io/sosuke/pen/Pjoqqp */
+
+.graybox
+{
+	padding: 6px 15px;
+	background: #f8f8f8;
+	box-shadow: 1px 1px 4px #888;
+    margin: 5px 0; /*compensate for box-shadow*/
+}
+.bluebox
+{
+	padding: 6px 15px;
+	background: #ccccff;
+	border: 1px solid #000080;
+    margin: 5px 0;
+}
+
+.graybox li, .bluebox li
+{
+    margin-bottom: 10px;
+}
+
+.os-logo
+{
+	vertical-align: middle;
+	padding-right: 5px;
+}
+
+.modern-button
+{
+	padding: 6px 12px;
+	font-weight: bold;
+    font-size: 15px; /*Safari defaults most controls to 11px!*/
+	background-image: linear-gradient(#fcfcfc,#eee);
+	border: 1px solid #d5d5d5;
+	border-radius: 3px;
+	color: #333;
+	cursor: pointer;
+    transition: border-color .2s ease-in-out,box-shadow .2s ease-in-out;
+    box-shadow: 1px 1px 2px #888;
+}
+.modern-button:hover
+{
+	background-image: linear-gradient(#eee, #ddd);
+}
+.modern-button:focus
+{
+	border-color: #51a7e8;
+    box-shadow: 1px 1px 2px #51a7e8;
+}
+.modern-button:active,
+.modern-button.pressed
+{
+    transform: translate(2px, 2px);
+    border-color: #b5b5b5;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.modern-input
+{
+	padding: 6px 0 6px 6px;
+	border: 1px solid #ccc;
+	border-radius: 3px;
+	color: #333;
+    font-family: inherit; /*fixes Ubuntu Firefox bug with padded input control and THB or TRY currency symbols in the Arial font*/
+    font-size: 14px; /*Safari defaults most controls to 11px!*/
+    transition: border-color .2s ease-in-out,box-shadow .2s ease-in-out;
+}
+.modern-input:focus
+{
+	border-color: #51a7e8;
+	box-shadow: 0 0 5px rgba(81,167,232,0.5);
+}
+
+
+/*do NOT apply to @media print! consider user manual PDF*/
+@media screen and (max-width: 1050px)
+{
+    .responsive-hide { display: none !important; }
+    .responsive-show { display: block !important; }
+
+    header
+    {
+        border-radius: initial;
+        margin: 0 0 10px 0;
+    }
+    body
+    {
+        display: flex;
+    }
+    .topnav
+    {
+        display: block;
+    }
+    section
+    {
+        width: initial;
+    }
+    .sub-section, #header-banner, .section-banner
+    {
+        margin-right: 0;
+    }
+    .description, .content-padding
+    {
+        padding: 0 15px;
+    }
+    .content-margin
+    {
+        margin: 0 15px;
+    }
+    .floating-banner
+    {
+        float:  initial;
+        margin: initial;
+    }
+}
+	</style>
+
+	
+<style>
+    /* latin */
+    @font-face
+    {
+        font-family: 'Indie Flower';
+        font-style: normal;
+        font-weight: 400;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+                src: local('Indie Flower'), local('IndieFlower'), url(/IndieFlower.woff2?assets_version=j91VpgN1) format('woff2');
+        font-display: swap;
+    }
+</style>
+	
+<style>
+    @font-face
+    {
+        font-family: 'Twemoji Country Flags';
+        unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+        src: url(/TwemojiCountryFlags.woff2?assets_version=OJZ9UOF8) format('woff2');
+    }
+</style>
+
+	
+<script>
+	function canUseCookies()
+	{
+		return true; //cookie handling now managed by Google's "GDPR message"
+
+		// if (canUseCookies.buf === undefined) 		// 	canUseCookies.buf = true;
+		// return canUseCookies.buf;
+	}
+
+		if (!canUseCookies())
+	{
+		var script = document.createElement("script");
+		script.async = "async";
+		script.src = "/cookie/cookieconsent.min.js?assets_version=nWsjYnra";
+		script.onload = initCookies;
+		document.head.appendChild(script);
+
+		var link  = document.createElement("link");
+		link.rel  = "stylesheet";
+		link.href = "/cookie/cookieconsent.min.css?assets_version=XLhzduNu";
+		document.head.appendChild(link);
+	}
+
+		function initCookies()
+	{
+				var style = document.createElement("style");
+		document.head.appendChild(style);
+		style.sheet.insertRule(".cc-banner .cc-message { text-align: left; }", 0);
+
+		window.cookieconsent.initialise({
+			"palette" :
+			{
+				"popup" :
+				{
+					"background" : "#fff",
+					"text" :       "#999"
+				},
+				"button" :  { "background" : "#4b81e8" }
+			},
+						"content" :
+			{
+				"message" : "We use cookies to personalize the website and to analyze our traffic. \
+							They are generated and processed by our advertising partners. \
+							You consent to this by clicking on \"I consent\" or by continuing your use of this website. \
+							Further information can be found in our Privacy Policy.",
+				"dismiss" : "I consent",
+								"href"    : "/privacy.php",
+				"target"  : "_self"
+			},
+			"law" :
+			{
+				"regionalLaw" : false,
+				"countryCode" : "FR"
+							},
+			"cookie" :
+			{
+				 "domain" : ".freefilesync.org",
+							   "secure" : true,   
+				"expiryDays" : 3650 			}
+		});
+	}
+</script>
+
+		<script>//-----------------------------------------
+// KEEP IT SHORT! => file will be inlined!
+//-----------------------------------------
+
+function toggleBlock(id)
+{
+	var e = document.getElementById(id);
+	if (e.style.display == "none")
+		e.style.display = "block";
+	else
+		e.style.display = "none";
+}
+
+
+//https://www.w3schools.com/howto/howto_js_accordion.asp
+function toggleAccordion(button, panel)
+{
+	//toggle between adding and removing the "active" class, to highlight the button that controls the panel
+
+	if (panel.style.display === "none")
+		panel.style.display = "block";
+	else
+		panel.style.display = "none";
+
+	if (panel.style.display === "none")
+		button.classList.remove("pressed");
+	else
+		button.classList.add("pressed");
+}
+
+
+function forEachByClassName(className, onItem)
+{
+	var items = document.getElementsByClassName(className);
+	for (var i = 0; i < items.length; ++i)
+		onItem(items[i]);
+}
+
+
+function sendHttpPost(url, params)
+{
+	var form = document.createElement("form");
+	form.setAttribute("method", "POST");
+	form.setAttribute("action", url);
+
+	for (const name in params)
+		if (params.hasOwnProperty(name))
+		{
+			var field = document.createElement("input");
+			field.setAttribute("type", "hidden");
+			field.setAttribute("name",  name);
+			field.setAttribute("value", params[name]);
+			form.appendChild(field);
+		}
+
+	document.body.appendChild(form);
+	form.submit();
+	//alternative: XMLHttpRequest
+}
+
+
+function xWwwFormUrlEncode(params)
+{
+	return Object.entries(params).
+		map(pair => pair.map(encodeURIComponent)).
+		map(pair => pair.join('=')).
+		join('&');
+}
+
+
+function xWwwFormUrlDecode(str)
+{
+	return Object.fromEntries(str.split('&').
+		map(s => s.split('=')).
+		map(pair => pair.map(decodeURIComponent)));
+}
+
+
+function getCookie(name)
+{
+	const value = '; ' + document.cookie;
+	const parts = value.split('; ' + name + '=');
+	return parts.length != 2 ? '' : decodeURIComponent(parts.pop().split(';').shift());
+}
+
+
+function setCookie(name, value, expiryDays)
+{
+	const exdate = new Date();
+	exdate.setDate(exdate.getDate() + expiryDays);
+
+	const cookie =
+	[
+		name + '=' + encodeURIComponent(value),
+		'expires=' + exdate.toUTCString(),
+		'path=/',
+		'domain=.freefilesync.org', //consider local Apache server: it doesn't use HTTPS and domain is local IP
+		'secure'                    //
+	];
+
+	document.cookie = cookie.join(';');
+}
+</script>
+
+	<!-- HTTP_ACCEPT_LANGUAGE: en,fr-FR;q=0.9,fr;q=0.8,en-US;q=0.7,ar;q=0.6 -->
+
+	
+	<script>
+		function iQxuy21ToytyW4j3pPhM(fun)
+		{
+			if (window.YTkZbOH8eS0RbQ1yGVTx === true)
+				fun();
+			else
+				(wpbEKvEbX1YDMx0tCIxM = window.wpbEKvEbX1YDMx0tCIxM || []).push(fun);
+		}
+
+		function fI4GMrkypAel13ydExpB()
+		{
+			if (window.wpbEKvEbX1YDMx0tCIxM !== undefined)
+			{
+				window.wpbEKvEbX1YDMx0tCIxM.forEach(fun => fun());
+				window.wpbEKvEbX1YDMx0tCIxM = [];
+			}
+			window.YTkZbOH8eS0RbQ1yGVTx = true;
+		}
+	</script>
+
+  <style>
+			.email-crypt::before { content: attr(data-name) attr(data-at); }
+			.email-crypt::after  { content: attr(data-domain); }
+		</style>                                                  	<title>Manual - FreeFileSync</title>
+
+	<meta name="robots" content="noindex">	<style>
+		a.topic-link
+		{
+			display: inline-block;
+			color: black;
+			margin: 2px 1px;
+			text-decoration: none;
+			outline: none;
+			border-radius: 2px;
+			padding: 2px 4px;
+			box-shadow: 1px 1px 2px rgb(119, 119, 119);
+			background: rgba(255, 255, 255, 0) linear-gradient(to right, rgba(89, 121, 233, 0.2), rgba(29, 71, 255, 0)) repeat scroll 0% 0%
+		}
+
+		a.topic-link:hover
+		{
+		    color: white;
+			background: #8686FF;
+		}
+
+		a.topic-link-selected
+		{
+		    color: white;
+			background: #8686FF;
+		    text-shadow: #565656 1px 1px 1px;
+		}
+		.manual-chapter
+		{
+		    padding-bottom: 15px;
+		}
+
+		.manual-chapter:not(:last-child)
+		{
+		    padding-bottom: 40px;
+		    border-bottom: 1px solid gray;
+		    margin-bottom: 40px;
+		}
+
+		.manual-chapter table th
+		{
+			border-bottom: 1px solid black;
+		}
+		.manual-chapter table td
+		{
+			vertical-align: top;
+		}
+		.manual-chapter table th:not(:last-child)
+		{
+			padding: 0 20px 0 0;
+		}
+		.manual-chapter table td:not(:last-child)
+		{
+			padding: 0 20px 0 0;
+		}
+
+		@media print
+		{
+			@page
+			{
+				size: 210mm 297mm; /*DIN A4*/
+				margin: 2cm;
+			}
+
+		    header, nav, footer, .topic-links, .topic-links-corner
+		    {
+		        display: none;
+		    }
+		    html, body
+		    {
+		        background: none;
+		    }
+		    body
+		    {
+		        display: block; /*work around Firefox bug only printing first page of flex container: https://bugzilla.mozilla.org/show_bug.cgi?id=939897*/
+		        box-shadow: none;
+		    }
+		    .sub-section
+		    {
+		        margin: initial;
+		        border-radius: 0;
+		        box-shadow: none;
+		    }
+		    .graybox, .bluebox
+		    {
+		        page-break-inside: avoid;
+		    }
+		    .graybox
+		    {
+		        border: 1px solid #ccc;
+		    }
+		    .manual-chapter:not(:last-child)
+		    {
+				padding-bottom: 0;
+		        border: none;
+		        margin-bottom: 0;
+		        page-break-after: always;
+		    }
+		}
+	</style>
+<style id="tableconvert-font-styles">
+/* TableConvert Extension - Essential Font Definition Only */
+@font-face {
+  font-family: "tableconvert-icon";
+  src: url('https://at.alicdn.com/t/c/font_1011144_jmo4009ffif.woff2?t=1719821135173') format('woff2'),
+       url('https://at.alicdn.com/t/c/font_1011144_jmo4009ffif.woff?t=1719821135173') format('woff'),
+       url('https://at.alicdn.com/t/c/font_1011144_jmo4009ffif.ttf?t=1719821135173') format('truetype');
+  font-display: swap;
+}
+
+/* Essential scrollbar styles for dropdown */
+.tableconvert-dropdown-content::-webkit-scrollbar {
+  width: 3px;
+}
+.tableconvert-dropdown-content::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.4);
+  border-radius: 1.5px;
+}
+.tableconvert-dropdown-content::-webkit-scrollbar-thumb {
+  background: rgba(203, 213, 225, 0.6);
+  border-radius: 1.5px;
+}
+.tableconvert-dropdown-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.7);
+}
+  </style></head>
+
+<body id="manual">
+	
+	<div id="centerArea">
+		<header>
+			<a class="header-url-area" href="https://freefilesync.org/">
+				<img src="./Manual - FreeFileSync_files/FreeFileSync.png" width="64" height="64" class="header-logo responsive-hide" alt="">
+				<h1>
+					<span class="header-label">FreeFileSync</span>
+					<span class="header-description">Open Source File Synchronization</span>
+				</h1>
+			</a>
+		</header>
+
+		<div class="topnav">
+			<span class="menu-links">
+				<a class="about-link" href="https://freefilesync.org/"><span class="menu-label">About</span></a>
+				<a class="videos-link" href="https://freefilesync.org/tutorials.php"><span class="menu-label">Tutorials</span></a>
+				<a class="screenshots-link" href="https://freefilesync.org/screenshots.php"><span class="menu-label">Screenshots</span></a>
+				<a class="vision-link" href="https://freefilesync.org/vision.php"><span class="menu-label">Vision</span></a>
+
+				<a class="download-link" href="https://freefilesync.org/download.php">
+					<span class="menu-label">
+						<img src="./Manual - FreeFileSync_files/download-arrow.png" width="26" height="22" style="vertical-align:middle; margin:-12px 0 -10px 0;" alt=""> Download</span>
+				</a>
+				<a class="archive-link" href="https://freefilesync.org/archive.php"><span class="menu-label">Archive</span></a>
+
+				<a class="forum-link" href="https://freefilesync.org/forum/"><span class="menu-label">
+					<img src="./Manual - FreeFileSync_files/forum.png" width="24" height="24" style="vertical-align:middle; margin:-15px 0 -10px 0;" alt=""> Forum</span>
+				</a>
+				<a class="faq-link" href="https://freefilesync.org/faq.php"><span class="menu-label">F.A.Q.</span></a>
+				<a class="manual-link" href="https://freefilesync.org/manual.php"><span class="menu-label">Manual</span></a>
+
+				<a class="donation-link" href="https://freefilesync.org/donate">
+					<span class="menu-label"><img src="./Manual - FreeFileSync_files/freefilesync-heart.png" width="32" height="30" style="vertical-align:middle; margin:-12px 0 -10px 0;" alt=""> Donate</span>
+				</a>
+				<a class="thank-you-link" href="https://freefilesync.org/manual.php?topic=all#" style="display:none">
+					<span class="menu-label"><img src="./Manual - FreeFileSync_files/freefilesync-heart.png" width="32" height="30" style="vertical-align:middle; margin:-12px 0 -10px 0;" alt=""> Thanks,
+						 <span class="supporter-name" style="font-weight:600"></span>
+					</span>
+				</a>
+
+				<span style="display:inline-block; vertical-align:middle;">
+					<a class="social-button" target="_blank" rel="nofollow noopener" href="https://x.com/intent/post?text=Download+FreeFileSync%2C+the+free+data+backup+software+to+synchronize+files+and+folders%3A+https%3A%2F%2Ffreefilesync.org&amp;url=https%3A%2F%2Ffreefilesync.org">
+						<img src="./Manual - FreeFileSync_files/share-x.png" width="32" height="32" alt="Post on X" title="Post on X"></a>
+
+					<a class="social-button" target="_blank" rel="nofollow noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffreefilesync.org">
+						<img src="./Manual - FreeFileSync_files/share-facebook.png" width="32" height="32" alt="Like on Facebook" title="Like on Facebook"></a>
+
+					<a class="social-button" href="https://freefilesync.org/news-feed.php" rel="alternate" type="application/atom+xml">
+						<img src="./Manual - FreeFileSync_files/share-feed.png" width="32" height="32" alt="FreeFileSync News Feed" title="Follow the news feed"></a>
+				</span>
+			</span>
+		</div>
+
+		<nav class="responsive-hide">
+			<div class="menu-links">
+				<a class="about-link" href="https://freefilesync.org/"><span class="menu-label">About FreeFileSync</span></a>
+
+				<div style="display:flex">
+					<div>
+						<a class="videos-link" href="https://freefilesync.org/tutorials.php"><span class="menu-label">Tutorials</span></a>
+						<a class="screenshots-link" href="https://freefilesync.org/screenshots.php"><span class="menu-label">Screenshots</span></a>
+						<a class="vision-link" href="https://freefilesync.org/vision.php"><span class="menu-label">Vision</span></a>
+					</div>
+
+					<div style="flex-grow:1; margin-left:8px; display:flex; flex-direction:column">
+						<a class="download-link" href="https://freefilesync.org/download.php">
+							<span class="menu-label">
+								<img src="./Manual - FreeFileSync_files/download-arrow.png" width="26" height="22" style="vertical-align:middle; margin-top:-10px; margin-bottom:-10px" alt=""><br>
+								Download
+							</span>
+						</a>
+						<a class="archive-link" href="https://freefilesync.org/archive.php"><span class="menu-label">Archive</span></a>
+					</div>
+				</div>
+				<div style="display:flex">
+					<a class="forum-link" href="https://freefilesync.org/forum/">
+						<div class="menu-label">
+							<div style="margin-bottom: 8px">
+								<img src="./Manual - FreeFileSync_files/forum.png" width="24" height="24" style="vertical-align:middle; margin-top:-15px; margin-bottom:-10px" alt=""> Forum
+							</div>
+							<div class="menu-label-description">
+								Report Bugs<br>
+								Discuss Features
+							</div>
+						</div>
+					</a>
+					<div>
+						<a class="faq-link" href="https://freefilesync.org/faq.php"><span class="menu-label">F.A.Q.</span></a>
+						<a class="manual-link" href="https://freefilesync.org/manual.php"><span class="menu-label">Manual</span></a>
+					</div>
+				</div>
+				<a class="donation-link" href="https://freefilesync.org/donate">
+					<span class="menu-label">
+						<img src="./Manual - FreeFileSync_files/freefilesync-heart.png" width="47" height="44" style="vertical-align:middle; padding:5px 0;" alt=""> Donate
+					</span>
+				</a>
+				<a class="thank-you-link" href="https://freefilesync.org/manual.php?topic=all#" style="display:none">
+					<span class="menu-label">
+						<span style="margin-bottom:-5px;"><img src="./Manual - FreeFileSync_files/freefilesync-heart.png" width="24" height="22" style="vertical-align:middle;" alt=""> Thank you,</span><br>
+						<span class="supporter-name" style="font-weight:600"></span>
+					</span>
+				</a>
+				<script>
+										const supporterPage    = getCookie('supporter_page');
+					const supporterName    = getCookie('supporter_name');
+					const supporterEdition = getCookie('supporter_edition');
+
+					if (supporterPage != '') //avoid CLS: change GUI only if non-default view
+					{
+						forEachByClassName('donation-link',  function(item){ item.style.display = "none"; });
+						forEachByClassName('thank-you-link', function(item){ item.style.display = ""; });
+						forEachByClassName('thank-you-link', function(item){ item.href = supporterPage; });
+						forEachByClassName('supporter-name', function(item){ item.textContent = supporterName; });
+					}
+				</script>
+
+				<half-line></half-line>
+				<div>
+					<a class="social-button" target="_blank" rel="nofollow noopener" href="https://x.com/intent/post?text=Download+FreeFileSync%2C+the+free+data+backup+software+to+synchronize+files+and+folders%3A+https%3A%2F%2Ffreefilesync.org&amp;url=https%3A%2F%2Ffreefilesync.org">
+						<img src="./Manual - FreeFileSync_files/share-x.png" width="32" height="32" alt="Post on X" title="Post on X"></a>
+
+					<a class="social-button" target="_blank" rel="nofollow noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffreefilesync.org">
+						<img src="./Manual - FreeFileSync_files/share-facebook.png" width="32" height="32" alt="Like on Facebook" title="Like on Facebook"></a>
+
+					<a class="social-button" href="https://freefilesync.org/news-feed.php" rel="alternate" type="application/atom+xml">
+						<img src="./Manual - FreeFileSync_files/share-feed.png" width="32" height="32" alt="FreeFileSync News Feed" title="Follow the news feed"></a>
+				</div>
+			</div>
+		</nav>
+
+		<section>
+						<style>
+				#DiLhhJ4f4uz6yxzQMyFe				{
+					display: none;
+					border: 1px solid black;
+					margin: 0 20px 10px 0;
+					background: linear-gradient(to right, #ffd6d6, #eeecff);
+					text-align: justify;
+					padding: 10px 20px;
+				}
+				.DiLhhJ4f4uz6yxzQMyFe-img
+				{
+					float: right;
+					margin-left: 10px;
+					line-height: 0;
+					border: 3px solid #3fa44b;
+					border-radius: 10px;
+					background: linear-gradient(to right, #c8e7a6, #f0f3ed);
+					box-shadow: 1px 1px 8px #888;
+				}
+				a.DiLhhJ4f4uz6yxzQMyFe-img:hover
+				{
+					background: #bcbff5;
+					border-color: #f9fff9;
+				}
+				@media screen and (max-width: 1050px)
+				{
+					#DiLhhJ4f4uz6yxzQMyFe					{
+						margin-right: 0;
+					}
+				}
+			</style>
+
+			<div id="DiLhhJ4f4uz6yxzQMyFe">
+				<!--googleoff: snippet-->
+				<b>It looks like an ad blocker has blocked the ads.</b>
+
+				<a href="https://freefilesync.org/donate#support" class="DiLhhJ4f4uz6yxzQMyFe-img"><img src="./Manual - FreeFileSync_files/freefilesync-heart.png" width="65" height="60" alt="Donate now"></a>
+				The FreeFileSync project is 100% dependent on ad revenue and donations to stay alive. Instead of the ads, and
+				after FreeFileSync has proven useful to you, please think about supporting with a donation.
+				<!--googleon: snippet-->
+			</div>
+
+			<script>
+				function a1Y5mlEC1B73lAWOJK4T()
+				{
+					
+					var banner = document.getElementById('DiLhhJ4f4uz6yxzQMyFe');
+					banner.style.display = "block";
+
+										var img = document.createElement('img');
+					img.src = "/manual.php.adblock";
+					img.height="70";
+					img.style.cssText = "float:left; margin:0 5px 0 -10px;";
+					img.alt = "";
+					banner.prepend(img);
+				}
+
+								iQxuy21ToytyW4j3pPhM(a1Y5mlEC1B73lAWOJK4T);
+			</script>
+
+		<div class="sub-section">
+			<div class="topic-links-corner" style="padding:20px 25px 10px 15px; float:right; margin:-20px -10px 0 0; box-shadow:-3px 4px 6px -5px #888;">
+				<a class="topic-link  topic-link-selected" style="padding:5px 10px;" href="https://freefilesync.org/manual.php?topic=all"><img src="./Manual - FreeFileSync_files/printer.png" width="32" height="32" alt="" style="vertical-align:middle; margin-right:5px">
+					<div style="display:inline-block; vertical-align:middle; text-align:left; line-height:100%;">
+						All on<br>one page
+					</div>
+				</a>
+			</div>
+
+			<div style="color:#666; font-size:120%; margin:0 14px;">FreeFileSync User Manual:</div>
+
+			<div class="topic-links" style="margin:0 10px;">
+			<a class="topic-link" href="https://freefilesync.org/manual.php?topic=freefilesync">#Quick Start</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=command-line">Command Line</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=comparison-settings">Comparison Settings</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=daylight-saving-time">Daylight Saving Time</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=exclude-files">Exclude Files</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=expert-settings">Expert Settings</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=external-applications">External Applications</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=macros">Macros</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=performance">Performance</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=realtimesync">RealTimeSync</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=rts-as-service">RTS: Run as Service</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=schedule-batch-jobs">Schedule Batch Jobs</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=scripting">Scripting</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=synchronization-settings">Synchronization Settings</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=ftp-setup">(S)FTP Setup</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=tips-and-tricks">Tips and Tricks</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=variable-drive-letters">Variable Drive Letters</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=versioning">Versioning</a>
+<a class="topic-link" href="https://freefilesync.org/manual.php?topic=volume-shadow-copy">Volume Shadow Copy</a>
+			</div>
+
+			<div class="description manual-chapter">
+<h2 style="margin-bottom:0; text-align:center;">
+	<img src="./Manual - FreeFileSync_files/freefilesync-logo.png" width="258" height="59" alt="FreeFileSync">
+	<span style="display:block; color:transparent; line-height:0">#Quick Start</span> </h2>
+<div style="font-size:initial; color:gray; text-align:center">— Folder Comparison and Synchronization —</div>
+
+<h3>Basic Usage:</h3>
+
+<ol>
+	<li>Select left and right folders.<br>
+		<img src="./Manual - FreeFileSync_files/basic-step-choose-folders.png" width="483" height="47" class="screen-snippet" alt="">
+		<half-line></half-line>
+
+	</li><li><b>Compare</b> them.<br>
+		<img src="./Manual - FreeFileSync_files/basic-step-compare.png" width="176" height="50" class="screen-snippet" alt="">
+		<half-line></half-line>
+
+	</li><li>Choose synchronization settings.<br>
+		<img src="./Manual - FreeFileSync_files/basic-step-sync-config.png" width="44" height="48" class="screen-snippet" alt="">
+		<half-line></half-line>
+
+	</li><li>Click <b>Synchronize</b> to start the synchronization process.<br>
+		<img src="./Manual - FreeFileSync_files/basic-step-start-sync.png" width="176" height="50" class="screen-snippet" alt="">
+		<half-line></half-line>
+</li></ol>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	For detailed instructions on setting up common synchronization scenarios,
+	check out the <a href="https://freefilesync.org/tutorials.php"><b>FreeFileSync video tutorials</b></a>.
+</div>
+<br>
+
+
+<h3>Main Dialog Overview</h3>
+
+<img src="./Manual - FreeFileSync_files/main-window.png" width="689" height="446" class="screen-snippet" alt="FreeFileSync main window"><br>
+<div style="display: inline-block; min-width: 150px">
+	<ol>
+		<li>Change comparison settings
+		</li><li>Start comparison
+		</li><li>Include/exclude specific files
+		</li><li>Change synchronization settings
+		</li><li>Start synchronization
+		</li><li>Add folder pairs
+		</li><li>Select left and right folders
+		</li><li>Save/load configuration
+		</li><li>Tree overview panel
+		</li><li>Preview synchronization
+		</li><li>Select categories to show on grid
+		</li><li>Synchronization statistics
+	</li></ol>
+</div>
+<div style="clear:both"></div>
+</div>
+<div class="description manual-chapter">
+<h2>Command Line Usage</h2>
+
+FreeFileSync supports additional synchronization scenarios via a command line interface.
+To get a syntax overview, open the console, go to the directory where FreeFileSync is installed and type:
+
+<div class="graybox">
+	<span class="command-line">FreeFileSync.exe -h</span> <span style="margin: 0 40px">or</span> <span class="command-line">FreeFileSync --help</span>
+</div>
+<br>
+<img src="./Manual - FreeFileSync_files/command-line-syntax.png" width="452" height="384" class="screen-snippet" alt="Command line syntax">
+<br><br>
+
+
+<h3>1. Run a FreeFileSync batch job</h3>
+To start a synchronization in batch mode, supply the path of a <span class="file-path">.ffs_batch</span>
+configuration file as the first argument after the FreeFileSync executable:
+
+<div class="graybox">
+	<div class="command-line">FreeFileSync.exe "D:\Backup Projects.ffs_batch"</div>
+</div>
+<br>
+
+After synchronization, detailed results are written to standard output in <b>JSON</b> format.
+You can parse this output with a <a href="https://freefilesync.org/manual.php?topic=scripting"><b>script</b></a> to add further customizations.<br>
+<br>
+To check if synchronization was successful, evaluate the process exit code:
+<div class="graybox">
+	<b>Exit Codes</b><br>
+	<b>0</b> &nbsp; Synchronization completed successfully<br>
+	<b>1</b> &nbsp; Synchronization completed with warnings<br>
+	<b>2</b> &nbsp; Synchronization completed with errors<br>
+	<b>3</b> &nbsp; Synchronization was cancelled
+</div>
+<br>
+
+Windows: A batch script (<span class="file-path">.cmd/.bat</span>) that evaluates this code may look like this:
+<div class="graybox">
+	<div class="command-line">
+		"C:\Program Files\FreeFileSync\FreeFileSync.exe" "D:\Backup Projects.ffs_batch"<br>
+		if not %errorlevel% == 0 (<br>
+			&nbsp;&nbsp;<span class="command-line-comment">::if the return code is 1 or greater, something went wrong:</span><br>
+			&nbsp;&nbsp;echo Errors occurred during synchronization...<br>
+			&nbsp;&nbsp;pause &amp; exit 1<br>
+		)
+	</div>
+</div>
+<br>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	If you're running the batch job unattended, ensure that your script is not blocked by a notification dialog. Consider the
+	following options when setting up the FreeFileSync batch job:
+	<half-line></half-line>
+
+	<ul>
+		<li>Enable <b>Auto-Close</b> to skip the summary dialog after synchronization.
+		</li><li>Set up error handling to <b>Ignore errors</b> or <b>Cancel</b> to stop the synchronization at the first error.
+	</li></ul>
+</div>
+<br>
+
+
+<h3>2. Start a FreeFileSync GUI configuration</h3>
+If you pass a <span class="file-path">.ffs_gui</span> configuration file, FreeFileSync starts in GUI mode and immediately begins comparison (but only if all directories exist):
+<div class="graybox">
+	<div class="command-line">FreeFileSync.exe "D:\Manual Backup.ffs_gui"</div>
+</div>
+<br>
+
+
+<h3>3. Customize an existing configuration</h3>
+You can replace the directories of a <span class="file-path">.ffs_gui</span> or <span class="file-path">.ffs_batch</span>
+configuration file by using the <span class="command-line">-DirPair</span> parameter:
+<div class="graybox">
+	<div class="command-line">FreeFileSync.exe "D:\Manual Backup.ffs_gui" -dirpair C:\NewSource D:\NewTarget</div>
+</div>
+<br>
+
+
+<h3>4. Merge multiple configurations</h3>
+When more than one configuration file is provided, FreeFileSync merges
+everything into a single configuration with multiple folder pairs and start in GUI mode:
+<div class="graybox">
+	<div class="command-line">FreeFileSync.exe "D:\Manual Backup.ffs_gui" "D:\Backup Projects.ffs_batch"</div>
+</div>
+<br>
+
+
+<h3>5. Use a different GlobalSettings.xml file</h3>
+By default, FreeFileSync uses a single GlobalSettings.xml file containing options that apply to all synchronization tasks;
+for examples, see <a href="https://freefilesync.org/manual.php?topic=expert-settings"><b>Expert Settings</b></a>.
+If you want FreeFileSync to use a different settings file instead, just add the file path via command line:
+<div class="graybox">
+	<div class="command-line">FreeFileSync.exe "D:\Different GlobalSettings.xml"</div>
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>Comparison Settings</h2>
+
+<img src="./Manual - FreeFileSync_files/comparison-settings.png" width="615" height="390" class="screen-snippet" alt="Comparison settings dialog">
+<br><br>
+
+
+<h3>Comparison Variants</h3>
+
+FreeFileSync compares two folders by analyzing the <b>relative paths</b> of the files they contain, i.e.
+the paths relative to the base folder pair.
+If the relative path matches, FreeFileSync decides how the file pair is categorized by considering the selected comparison variant:
+<br><br>
+
+<b>1. Compare by <i>File Time and Size</i></b>
+<br>
+This variant considers two files equal when both <b>modification time and file size</b> match.
+It should be selected when synchronizing files with a backup location.
+Whenever a file is changed, its file modification time is automatically updated.
+Therefore, a comparison by <i>file time and size</i> will detect all files that should be synchronized.
+The following categories are distinguished:
+<half-line></half-line>
+
+<ol style="list-style: upper-roman">
+	<li><b>file exists on one side only</b>
+		<ul>
+			<li>left only
+			</li><li>right only
+		</li></ul>
+
+	</li><li><b>file exists on both sides</b>
+		<ol style="list-style: lower-roman">
+			<li><b>different date</b>
+			<ul>
+				<li>left newer
+				</li><li>right newer
+			</li></ul>
+			</li><li><b>same date</b>
+			<ul>
+				<li>equal
+				</li><li>conflict (same date, different size)
+			</li></ul>
+		</li></ol>
+</li></ol>
+<br>
+
+<b>2. Compare by <i>File Content</i></b>
+<br>
+Two files are marked as equal if they have <b>identical content</b>.
+This variant should be selected when doing consistency checks to see if the files on both sides are bit-wise identical.
+This is the slowest of all comparison variants, so its usefulness for synchronization is limited.
+If used for synchronization, it can serve as a fallback when modification times are not reliable.
+For example certain mobile phones and legacy FTP servers do not preserve modification times,
+so when file sizes match, the only reliable way to detect differences is to compare the actual content.
+<half-line></half-line>
+
+<ol style="list-style: upper-roman">
+	<li><b>file exists on one side only</b>
+		<ul>
+			<li>left only
+			</li><li>right only
+		</li></ul>
+
+	</li><li><b>file exists on both sides</b>
+		<ul>
+			<li>equal
+			</li><li>different content
+		</li></ul>
+</li></ol>
+<br>
+
+<b>3. Compare by <i>File size</i></b>
+<br>
+Two files are considered equal if they have the <b>same file size</b>.
+Since it's possible for files that have the same size to have different content, this variant should only be used when file modification times are not
+available or reliable, e.g. in certain MTP and FTP synchronization scenarios, and where a comparison by content would be too slow.
+<half-line></half-line>
+
+<ol style="list-style: upper-roman">
+	<li><b>file exists on one side only</b>
+		<ul>
+			<li>left only
+			</li><li>right only
+		</li></ul>
+
+	</li><li><b>file exists on both sides</b>
+		<ul>
+			<li>equal
+			</li><li>different size
+		</li></ul>
+</li></ol>
+<br>
+
+
+<h3>Symbolic Link Handling</h3>
+
+FreeFileSync lets you include symbolic links (also called symlinks or soft links)
+when scanning directories instead of skipping them. When included, you can select between two ways to handle them:
+<half-line></half-line>
+<ol>
+	<li><b>Follow:</b>
+	Treat symbolic links like the object they are pointing to. Links
+	pointing to directories are traversed like ordinary directories, and
+	the target of each link is copied during synchronization.
+	<half-line></half-line>
+
+	</li><li><b>As link:</b>
+	Include the symbolic link object directly. Symbolic links will be shown as separate entities.
+	Links pointing to directories are not traversed and the link object itself
+	is copied during synchronization.
+</li></ol>
+<br>
+
+<div class="bluebox">
+	<b>Note</b>
+	<ul>
+		<li>FreeFileSync considers the following as "symbolic links":<br>
+			– file system symbolic links<br>
+			– volume mount points (NTFS)<br>
+			– junction points (NTFS)<br>
+			– WSL symlinks (Windows Subsystem for Linux)<br>
+			– Google Drive shortcuts<br>
+
+		</li><li>Windows: Copying symbolic links requires that FreeFileSync is started with administrator rights.
+	</li></ul>
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>Daylight Saving Time <span style="font-weight: normal">(Windows)</span></h2>
+
+Synchronization software often encounters ±1-hour shifts in file times after a Daylight Saving Time (DST) change.
+This typically happens when comparing a FAT32 or exFAT volume (referred to as "FAT")
+with an NTFS volume, such as when synchronizing a USB stick with a local disk.
+Files that were previously in sync are now shown as offset by one hour, even though they have not been modified.
+<br><br>
+
+This occurs because NTFS stores file times in UTC format, while FAT stores them in local time.
+<br><br>
+
+When comparing times from these two formats, one must be converted to the other.
+Windows uses the current DST status and time zone for these calculations.
+
+As a result, the comparison is affected by current system settings,
+causing file times that were once the same to appear different after a DST change or time zone switch.
+<br><br>
+
+For more details on handling DST shifts in file times, see:
+<a href="https://web.archive.org/web/20120128210110/https://www.codeproject.com/Articles/1144/Beating-the-Daylight-Savings-Time-bug-and-getting" rel="nofollow" class="external-link"><b>Beating the Daylight Saving Time Bug</b></a>
+<br><br>
+
+
+<h3>Solutions:</h3>
+
+<ol>
+	<li>In FreeFileSync's comparison settings, you can enter one or more time shifts to ignore during comparison:
+		To handle daylight saving time differences, enter a single one-hour shift.
+		If the differences are caused by changing the time zone, enter one or more time shifts as needed.
+		<br>
+		<img src="./Manual - FreeFileSync_files/ignore-time-shift.png" width="360" height="321" class="screen-snippet" alt="Ignore daylight saving time shift">
+		<br><br>
+		<div class="bluebox">
+			<b>Note</b><br>
+			File times must be equal or differ by exactly the specified time shift to be considered the same.
+			Therefore, the time shift setting should not be confused with a time interval or tolerance.
+		</div>
+		<br>
+
+	</li><li>Alternatively, avoid the problem by only synchronizing FAT to FAT or NTFS to NTFS file systems.
+		For example, since most local disks are NTFS and USB sticks are FAT, this issue can be solved by formatting the USB stick with NTFS as well.
+</li></ol>
+</div>
+<div class="description manual-chapter">
+<h2>Exclude Files and Folders with Filter</h2>
+
+<img src="./Manual - FreeFileSync_files/filter.png" width="547" height="423" class="screen-snippet" alt="File exclude filter">
+<br><br>
+Files and folders are considered for synchronization only if they pass all filter rules:
+They must match <b>at least one</b> entry in the include list and <b>none</b> in the exclude list as shown in the filter configuration dialog.
+<br>&nbsp;
+
+<div class="graybox">
+	<ul>
+		<li>Each filter item must be a file or folder path <b>relative</b> to the selected folder pair.
+		</li><li>Multiple items must be separated by <b>|</b> or a <b>newline</b>.
+		</li><li>Wild cards may be used: &nbsp;
+			<div style="display:inline-block; vertical-align:top;">
+				<b>*</b> means <b>zero or more</b> characters<br>
+				<b>?</b> represents <b>exactly one</b> character<br>
+				<b>?*</b> matches <b>one or more</b> characters
+			</div>
+		</li><li>Filter matching is <b>case-insensitive.</b>
+	</li></ul>
+</div>
+<br>
+
+<h3>Example: Filtering Items in a Folder Pair</h3>
+
+<em>The following filter phrases assume a folder pair <span class="file-path">C:\Source &lt;—&gt; D:\Target</span>,
+and they can be used for both the include and exclude filters.</em>
+<br>&nbsp;
+
+
+<div class="graybox">
+	<table style="border-spacing:0;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+		<tbody><tr>
+			<th>Description</th>
+			<th>Filter phrase</th>
+		</tr>
+		<tr>
+			<td>Single file (or folder) <span class="file-path">C:\Source<b>\file.txt</b></span></td>
+			<td><span class="file-path">\file.txt</span></td>
+		</tr>
+		<tr>
+			<td>Single folder <span class="file-path">C:\Source<b>\SubFolder</b></span></td>
+			<td><span class="file-path">\SubFolder\</span></td>
+		</tr>
+		<tr>
+			<td>All files (and folders) named <span class="file-path"><b>thumbs.db</b></span></td>
+			<td><span class="file-path">*\thumbs.db</span></td>
+		</tr>
+		<tr>
+			<td>All files (and folders) starting with the <span class="file-path"><b>Z</b></span> character</td>
+			<td><span class="file-path">*\z*</span></td>
+		</tr>
+		<tr>
+			<td>All <span class="file-path"><b>*.tmp</b></span> files (and folders) in <span class="file-path">C:\Source\<b>SubFolder</b></span></td>
+			<td><span class="file-path">\SubFolder\*.tmp</span></td>
+		</tr>
+		<tr>
+			<td>Files and folders containing <span class="file-path"><b>temp</b></span> in their path</td>
+			<td><span class="file-path">*temp*</span></td>
+		</tr>
+		<tr>
+			<td>Multiple entries, separated by a vertical bar</td>
+			<td><span class="file-path">*.tmp | *.doc | *.bak</span></td>
+		</tr>
+		<tr>
+			<td>Files/folders <b>inside sub</b>folders of the folder pair</td>
+			<td><span class="file-path">*\</span></td>
+		</tr>
+		<tr>
+			<td>All files (<b>but not folders</b>)</td>
+			<td><span class="file-path">*:</span></td>
+		</tr>
+	</tbody></table>
+</div>
+<br>
+
+
+<h3>Example: Complex filter rules with exceptions</h3>
+
+Complex filter requirements can often be solved by using <b>two folder pairs</b> with the
+same source and target paths but <b>different local filters</b>.
+The first folder pair handles the default case. The second folder pair the exception.<br>
+<half-line></half-line>
+
+<i>Exclude a subfolder except for *.txt files by using two folder pairs:</i><br>
+<div style="margin-left:20px">
+	<span class="file-path">C:\Source &lt;—&gt; D:\Target</span> &nbsp;&nbsp;&nbsp; local <b>exclude</b> filter: <span class="file-path">\SubFolder\</span><br>
+	<span class="file-path">C:\Source &lt;—&gt; D:\Target</span> &nbsp;&nbsp;&nbsp; local <b>include</b> filter: <span class="file-path">\SubFolder\*.txt</span>
+</div>
+<br>
+
+
+<h3>Example: Exclude empty folders</h3>
+
+Set <b>*:</b> as the include filter to match all files, but not folders. During synchronization some excluded folders will still be
+created if needed, but only if they contain at least one non-excluded item, that is, when they are not empty.
+<br style="clear:both">
+<br>
+
+<div class="bluebox">
+	<b>Note</b>
+	<ul>
+		<li>For simple exclusions:
+			Instead of typing the filter phrase manually, go to the FreeFileSync main window,
+			right-click one or more files from the list, and exclude them via the <b>context menu</b>.
+
+		</li><li>By default, a filter phrase can match both <b>file and folder</b> paths.
+			To match only one of them, you can give a hint:
+			<table role="presentation">
+				<tbody><tr><td>1. Files only:</td>   <td>append a colon (<b>:</b>)</td></tr>
+				<tr><td>2. Folders only:</td> <td>append a path separator (<b>/</b> or <b>\</b>)</td></tr>
+			</tbody></table>
+
+		</li><li>If the filter is matching a folder, all its files and subfolders are also <b>(implicitly) matched</b>.
+			Thus the filter phrases <span class="file-path">SubFolder\</span> and <span class="file-path">SubFolder\*</span> are synonymous.
+
+		</li><li>Both slash (<b>/</b>) and backslash (<b>\</b>) can be used as path separators.
+	</li></ul>
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>Expert Settings</h2>
+
+FreeFileSync includes several special settings that can only be accessed
+by manually opening the global configuration file <span class="file-path">GlobalSettings.xml</span>.
+Note that this file is read once when FreeFileSync starts and saved again on exit.
+Therefore, you should <b>only apply manual changes when FreeFileSync is not running.</b>
+For the portable FreeFileSync variant, the file is located in the installation folder.
+For local installations, go to:
+<br><br>
+
+<table style="border-spacing:0;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+	<tbody><tr><td>Windows:</td> <td><b><span class="command-line">%AppData%\FreeFileSync</span></b></td></tr>
+	<tr><td>Linux:</td>   <td><b><span class="command-line">~/.config/FreeFileSync</span></b></td></tr>
+	<tr><td>macOS:</td>   <td><b><span class="command-line">~/Library/Application Support/FreeFileSync</span></b></td></tr>
+</tbody></table>
+<br>
+
+<div class="graybox">
+	<div class="command-line">
+		&lt;?xml version="1.0" encoding="UTF-8"?&gt;<br>
+		&lt;FreeFileSync XmlType="GLOBAL"&gt;<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;&lt;General&gt;<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<b>FileTimeTolerance</b> Seconds="2"/&gt;<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<b>RunWithBackgroundPriority</b> Enabled="false"/&gt;<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<b>LockDirectoriesDuringSync</b> Enabled="true"/&gt;<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<b>VerifyCopiedFiles</b> Enabled="false"/&gt;
+	</div>
+</div>
+
+<div style="text-align: center;">
+	<i>Contents of <span class="file-path">GlobalSettings.xml</span></i>
+</div>
+<br>
+
+<b>FileTimeTolerance:</b><br>
+By default, file modification times are allowed a 2-second difference and still considered equal.
+This is required by FAT/FAT32 file systems which store file times only with a 2-second precision.
+<br><br>
+
+<b>RunWithBackgroundPriority:</b><br>
+When synchronization is running, other applications accessing the same data locations may experience noticeable slowdowns.
+Enable this setting to lower FreeFileSync's file access priority at the cost of a <em>slower</em> synchronization speed.
+<br><br>
+
+<b>LockDirectoriesDuringSync:</b><br>
+To prevent multiple synchronization tasks from reading and writing the same files,
+FreeFileSync instances are serialized with lock files (<span class="file-path">sync.ffs_lock</span>).
+The lock files are recognized only by FreeFileSync,
+ensuring that at most one synchronization runs for a folder at a time, while other instances are queued.
+This ensures that only consistent sets of files are subject to synchronization.
+The primary use case are network synchronization scenarios where
+multiple users run FreeFileSync concurrently against a shared network folder.
+<br><br>
+
+<b>VerifyCopiedFiles:</b><br>
+When active, FreeFileSync will binary compare source and target files after copying and report verification errors.
+Note that this may double file copy times and does not guarantee that data was not already corrupted before copying.
+Also, corruption may be hidden by reading valid data from various buffers in the application or hardware stack:<br>
+<a href="https://devblogs.microsoft.com/oldnewthing/?p=6563" rel="nofollow" class="external-link">
+	<b>Does the CopyFile function verify that the data reached its final destination successfully?</b></a>
+<br><br>
+</div>
+<div class="description manual-chapter">
+<h2>External Applications</h2>
+
+By default, when you double-click a row in the main dialog, FreeFileSync opens the operating system's file browser:<br>
+
+<table style="border-spacing:0; padding:10px 0 10px 30px; line-height:120%;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+	<tbody><tr><td>Windows:</td><td><span class="command-line">explorer.exe /select, %local_path% &amp; exit 0</span></td></tr>
+	<tr><td>macOS:</td>  <td><span class="command-line">open -R %local_path%</span></td></tr>
+	<tr><td>Linux:</td>  <td><span class="command-line">xdg-open "$(dirname %local_path%)"</span></td></tr>
+</tbody></table>
+
+To customize this behavior or integrate other external applications into FreeFileSync,
+go to <b>Menu → Tools → Options → Customize context menu</b> and add or replace a command.
+<br><br>
+
+You can quickly access all entries by pressing the corresponding <b>numeric keys 0–9</b> or through the context menu (right-click).
+The <b>first entry</b> can also be executed by <b>double-clicking</b> on an item.
+<br><br>
+
+In addition to regular <a href="https://freefilesync.org/manual.php?topic=macros"><b>macros</b></a>, the following special macros are available:
+
+<div class="graybox">
+	<table style="border-spacing:0;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+		<tbody><tr>
+			<th>Macro</th>
+			<th>Description</th>
+		</tr>
+		<tr>
+			<td><div class="command-line">%item_path%</div></td>
+			<td>Full file or folder path</td>
+		</tr>
+		<tr>
+			<td><div class="command-line">%local_path%</div></td>
+			<td>Creates a temporary local copy for files on SFTP and MTP storage.
+			    Otherwise identical to %item_path% for local files and network shares.</td>
+		</tr>
+		<tr>
+			<td><div class="command-line">%item_name%</div></td>
+			<td>File or folder name</td>
+		</tr>
+		<tr>
+			<td><div class="command-line">%parent_path%</div></td>
+			<td>Parent folder path</td>
+		</tr>
+	</tbody></table>
+</div>
+<br>
+
+<div class="graybox">
+	<ul>
+		<li>To refer to the item on the opposite side, append "<b>2</b>" to the macro name:<br>
+			<span class="command-line">%item_path<b>2</b>%,
+									%local_path<b>2</b>%,
+									%item_name<b>2</b>%,
+									%parent_path<b>2</b>%</span>.
+		</li><li>To generate a list of all selected items (separated by space), append "<b>s</b>" to the macro name:<br>
+			<span class="command-line">%item_path<b>s</b>%,
+									%local_path<b>s</b>%,
+									%item_name<b>s</b>%,
+									%parent_path<b>s</b>%</span>.
+	</li></ul>
+</div><br>
+
+
+<h3>Examples:</h3>
+
+<ul>
+	<li>Launch a file content comparison tool:
+		<half-line></half-line>
+
+		Windows: <a href="https://winmerge.org/" rel="nofollow" class="external-link">WinMerge</a><br>
+		<div class="command-line">"C:\Program Files (x86)\WinMerge\WinMergeU.exe" %local_path% %local_path2%</div>
+		<br>
+		
+		macOS: opendiff (requires Xcode)<br>
+		<div class="command-line">opendiff %local_path% %local_path2%</div>
+		<br>
+
+		Ubuntu: kompare (<span class="command-line">sudo apt install kompare</span>)<br>
+		<div class="command-line">kompare %local_path% %local_path2%</div>
+		<br>
+
+	</li><li>Show file in Windows Explorer:<br>
+		<div class="command-line">explorer.exe /select, %local_path% &amp; exit 0</div>
+
+		<div class="bluebox">
+			<b>Note</b><br>
+			Explorer.exe doesn't set an exit code, but FreeFileSync will show an error message
+			if it doesn't find <b>exit code = 0</b> ("Success").
+			To mitigate, append (<b>&amp;</b>) command <b>exit 0</b> to set the exit code explicitly.
+		</div><br>
+
+	</li><li>Open command prompt for the selected item:<br>
+		<div class="command-line">start cmd.exe /k cd /D %parent_path%</div>
+
+		<div class="bluebox">
+			<b>Note</b><br>
+			FreeFileSync doesn't automatically show a console window, so <b>start</b> is used to open one.
+			<b>cmd.exe /k</b> runs the following command without immediately exiting the console.
+			<b>cd</b> navigates to the directory, even if it's on a different volume (<b>/D</b>).
+		</div><br>
+
+	</li><li>Copy the item path to the clipboard (alternative to using CTRL + C)<br>
+		<div class="command-line">echo %item_path%| clip</div><br>
+
+	</li><li>Write the list of selected file paths to a text file:<br>
+		<div class="command-line">echo %item_path% &gt;&gt; %csidl_Desktop%\file_list.txt</div><br>
+
+	</li><li>Preview files using Quick Look on macOS:<br>
+		<div class="command-line">qlmanage -p %local_path%</div><br>
+
+	</li><li>Pass a list of selected files to a script as command line arguments:<br>
+		<div class="command-line">C:\my-script.cmd %local_path<b>s</b>%</div>
+</li></ul>
+</div>
+<div class="description manual-chapter">
+<h2>Macros</h2>
+
+All directory paths may contain macros, which are expanded during synchronization.
+The beginnings and ends of each macro are marked by a <b>%</b> character.
+In addition to special macros handling time and date, the <b>operating system's environment variables</b> may also be used.
+<br><br>
+
+
+<h3>Internal Macros</h3>
+
+<div class="graybox">
+	<table style="border-spacing:0;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+		<tbody><tr>
+			<th>Macro</th>
+			<th>Example</th>
+			<th style="font-weight:normal">Format</th>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Date%</span></td>
+			<td><span class="file-path">2026-12-28</span></td>
+			<td>[YYYY-MM-DD]</td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Time%</span></td>
+			<td><span class="file-path">090542</span></td>
+			<td>[hhmmss]</td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%TimeStamp%</span></td>
+			<td><span class="file-path">2026-12-28 090542</span></td>
+			<td>[YYYY-MM-DD hhmmss]</td>
+		</tr>
+		<tr><td colspan="3">&nbsp;</td></tr>
+		<tr>
+			<td><span class="command-line">%Year%</span></td>
+			<td colspan="2"><span class="file-path">2026</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Month%</span></td>
+			<td><span class="file-path">12</span></td>
+			<td>[01–12]</td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%MonthName%</span></td>
+			<td><span class="file-path">Dec</span></td>
+			<td>[Jan–Dec]</td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Day%</span></td>
+			<td><span class="file-path">28</span></td>
+			<td>[01–31]</td>
+		</tr>
+		<tr><td colspan="3">&nbsp;</td></tr>
+		<tr>
+			<td><span class="command-line">%Hour%</span></td>
+			<td><span class="file-path">09</span></td>
+			<td>[00–23]</td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Min%</span></td>
+			<td><span class="file-path">05</span></td>
+			<td>[00–59]</td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Sec%</span></td>
+			<td><span class="file-path">42</span></td>
+			<td>[00–59]</td>
+		</tr>
+		<tr><td colspan="3">&nbsp;</td></tr>
+		<tr>
+			<td><span class="command-line">%WeekDay%</span></td>
+			<td><span class="file-path">1</span></td>
+			<td>[1–7] <i>week begin may vary locally</i></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%WeekDayName%</span></td>
+			<td><span class="file-path">Mon</span></td>
+			<td>[Mon–Sun]</td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Week%</span></td>
+			<td><span class="file-path">53</span></td>
+			<td>[01–52] <i>calendar week</i></td>
+		</tr>
+	</tbody></table>
+</div>
+<br>
+
+
+<h3>Environment Variables (Windows)</h3>
+
+<div class="graybox">
+	<table style="border-spacing:0;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+		<tbody><tr>
+			<th>Macro</th>
+			<th>Example</th>
+		</tr>
+		<tr>
+			<td><span class="command-line">%AllUsersProfile%</span></td>
+			<td><span class="file-path">C:\ProgramData</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%AppData%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Roaming</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%ComputerName%</span></td>
+			<td><span class="file-path">Zenju-PC</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%LocalAppData%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Local</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%ProgramData%</span></td>
+			<td><span class="file-path">C:\ProgramData</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%ProgramFiles%</span></td>
+			<td><span class="file-path">C:\Program Files</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%ProgramFiles(x86)%</span></td>
+			<td><span class="file-path">C:\Program Files (x86)</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Public%</span></td>
+			<td><span class="file-path">C:\Users\Public</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%Temp%</span></td>
+			<td><span class="file-path">C:\Windows\Temp</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%UserName%</span></td>
+			<td><span class="file-path">Zenju</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%UserProfile%</span></td>
+			<td><span class="file-path">C:\Users\Zenju</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%WinDir%</span></td>
+			<td><span class="file-path">C:\Windows</span></td>
+		</tr>
+	</tbody></table>
+</div>
+<br>
+
+
+<h3>Special Folder Locations (Windows)</h3>
+
+<div class="graybox">
+	<table style="border-spacing:0;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+		<tbody><tr>
+			<th>Macro</th>
+			<th>Example</th>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Desktop%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\Desktop</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Documents%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\Documents</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Pictures%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\Pictures</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Music%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\Music</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Videos%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\Videos</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Downloads%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\Downloads</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Favorites%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\Favorites</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Resources%</span></td>
+			<td><span class="file-path">C:\Windows\Resources</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_QuickLaunch%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Roaming\Microsoft\Internet Explorer\Quick Launch</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_StartMenu%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Roaming\Microsoft\Windows\Start Menu</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Programs%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Roaming\Microsoft\Windows\Start Menu\Programs</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Startup%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\StartUp</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Nethood%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Roaming\Microsoft\Windows\Network Shortcuts</span></td>
+		</tr>
+		<tr>
+			<td><span class="command-line">%csidl_Templates%</span></td>
+			<td><span class="file-path">C:\Users\Zenju\AppData\Roaming\Microsoft\Windows\Templates</span></td>
+		</tr>
+	</tbody></table>
+
+	<half-line></half-line>
+	<p>
+		<b>Note:</b> Most of the macros above have a variant for public folders, e.g.
+		<span class="command-line">%csidl_Documents%</span> has <span class="command-line">%csidl_PublicDocuments%</span>.
+	</p>
+</div>
+<br>
+
+
+<b>Hint:</b> You can add flexibility to an <span class="file-path">.ffs_batch</span> configuration file
+by creating new temporary environment variables in a bat or cmd file that are evaluated by FreeFileSync at runtime:
+<br><br>
+
+
+<h3>Example:</h3>
+
+The FreeFileSync batch file <span class="file-path">C:\SyncJob.ffs_batch</span> contains
+macro <span class="command-line">%MyVar%</span> instead of an absolute target folder and is invoked by a cmd file:
+
+<div class="graybox">
+	<div class="command-line">set MyVar=C:\Target<br>
+		"C:\Program files\FreeFileSync\FreeFileSync.exe" C:\SyncJob.ffs_batch<br>
+		<div class="command-line-comment">::%MyVar% is resolved as C:\Target during synchronization</div>
+	</div>
+</div>
+<br>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	Temporary environment variables created with the <span class="command-line">set</span> command are only valid if the synchronization is started by calling the
+	FreeFileSync executable directly. Using <span class="command-line">start /wait</span> would create a new program context without these temporary variables.
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>Performance Improvements</h2>
+
+<img src="./Manual - FreeFileSync_files/performance.png" width="224" height="166" class="screen-snippet" alt="Performance settings" style="float:right; margin-left: 10px;">
+FreeFileSync can perform multiple file accesses simultaneously.
+This speeds up synchronization times dramatically in
+cases where single I/O operations have significant latency
+(e.g. long response times on a slow network connection)
+or they cannot use the full bandwidth available
+(e.g. an FTP server enforcing a speed limit for each connection).<br>
+<br>
+
+You can configure the number of parallel file operations per device in the <b>Comparison Settings</b> dialog.
+It is evaluated for all folder pairs of a configuration as follows:
+<half-line></half-line>
+<ul>
+	<li><b>During comparison</b> FreeFileSync groups all folders by their root devices.<br>
+		<half-line></half-line>
+		For example, consider a configuration with two folder pairs and parallel file operations set up:
+
+		<div style="background-color: #eee; border: 1px solid #ccc; padding: 5px 10px; margin: .5em 0;">
+			<table style="border-spacing:0; display: inline-block; vertical-align: middle;">
+				<tbody><tr><td><span class="file-path">C:\Source </span></td> <td>↔</td> <td><span class="file-path">D:\Target</span></td></tr>
+				<tr><td><span class="file-path">C:\Source2</span></td> <td>↔</td> <td><span class="file-path">E:\Target</span></td></tr>
+			</tbody></table>
+
+			<table style="border-spacing:0; text-align: center; display: inline-block; vertical-align: middle;" data-tableconvert-processed="true" data-tableconvert-icon="true">
+				<tbody><tr>
+					<td style="font-style: italic;">Device root</td>
+					<td style="font-style: italic;">Parallel operations</td>
+				</tr>
+				<tr><td><span class="file-path">C:\</span></td> <td>1</td></tr>
+				<tr><td><span class="file-path">D:\</span></td> <td>2</td></tr>
+				<tr><td><span class="file-path">E:\</span></td> <td>3</td></tr>
+			</tbody></table>
+		</div>
+
+		FreeFileSync will put the folders <span class="file-path">C:\Source</span> and <span class="file-path">C:\Source2</span>
+		into the same group for device root <span class="file-path">C:\</span> and allow only 1 file operation at a time.
+		Folder <span class="file-path">D:\Target</span> will be traversed using 2 operations,
+		and <span class="file-path">E:\Target</span> using 3 operations at a time.
+		Overall, FreeFileSync will scan all four folders using 6 parallel operations.<br><br>
+
+	</li><li><b>When synchronizing</b> a folder pair, FreeFileSync
+		will use the <b>maximum</b> of the number of parallel operations supported by the two folders.<br><br>
+
+		In the previous example the folder pair
+		<span class="file-path">C:\Source</span> ↔ <span class="file-path">D:\Target</span>
+		will be synchronized using 2 parallel operations, and
+		<span class="file-path">C:\Source2</span> ↔ <span class="file-path">E:\target</span>
+		will be using 3.
+</li></ul>
+<br>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	FreeFileSync implements parallel file operations by opening multiple connections to a device.
+	Certain devices, like SFTP servers, have connection limits and will
+	fail if too many connection are attempted; see <a href="https://freefilesync.org/manual.php?topic=ftp-setup"><b>(S)FTP Setup</b></a>.
+</div>
+</div>
+<div class="description manual-chapter">
+<h2 style="margin-bottom:0; text-align:center;">
+	<img src="./Manual - FreeFileSync_files/realtimesync-logo.png" width="269" height="59" alt="RealTimeSync">
+	<span style="display:block; color:transparent; line-height:0">RealTimeSync</span> </h2>
+<div style="font-size:initial; color:gray; text-align:center">— Automated Synchronization —</div>
+<br>
+
+RealTimeSync executes a command line <b>every time it detects changes</b> in a monitored directory,
+or when a directory becomes available (e. g. insert of a USB-stick). Usually this command line will <b>trigger a FreeFileSync batch job</b>.<br>
+<br>
+
+RealTimeSync receives change notifications directly from the operating system, eliminating the need for continuous polling for changes.
+Each time a file or folder is created/updated/deleted in the monitored directories or their sub directories,
+RealTimeSync <b>waits until a user-configurable idle time has passed</b> with no further detected changes, then runs the command line.
+
+This makes sure the monitored folders are not in heavy use when starting a synchronization.
+<br><br>
+
+
+<h3>Example: Real time synchronization using FreeFileSync</h3>
+
+Start RealTimeSync.exe from FreeFileSync's installation directory and select the folders to monitor.
+Instead of doing this manually you can import an <span class="file-path">.ffs_batch</span>
+file via <b>Menu → File → Open</b> or simply via <b>drag and drop</b>.
+RealTimeSync will extract relevant directories for synchronization and
+set up the command line to execute the <span class="file-path">.ffs_batch</span> file when changes are detected.
+
+Now press <b>Start</b> to begin monitoring.
+<br>
+<img src="./Manual - FreeFileSync_files/realtimesync-main-window.png" width="468" height="404" class="screen-snippet" alt="RealTimeSync main window">
+<half-line></half-line>
+
+<div class="bluebox">
+	<b>Note</b>
+	<ul>
+		<li>The command should <b>not</b> <b>block</b> progress. If you call a FreeFileSync batch job,
+			make sure it won't show any popup dialogs. See notes in <a href="https://freefilesync.org/manual.php?topic=command-line"><b>Command Line Usage</b></a>.
+
+		</li><li>If you <b>pass an <span class="file-path">.ffs_real</span></b> configuration file,
+			RealTimeSync will <b>skip the main dialog</b> and start monitoring immediately.
+			This can be used to integrate RealTimeSync into the operating system's auto start:<br>
+			<half-line></half-line>
+			<div class="command-line">"C:\Program Files\FreeFileSync\RealTimeSync.exe" "D:\Backup Projects.ffs_real"</div>
+
+		</li><li>You can also <b>pass an <span class="file-path">.ffs_batch</span></b> file as first argument, which RealTimeSync will automatically
+			convert into an <span class="file-path">.ffs_real</span> configuration with default settings (e.g. 10 seconds idle time).
+
+		</li><li>RealTimeSync does <b>not require you to start FreeFileSync</b>. It can also be used in other scenarios, like sending an email whenever a certain directory is modified.
+	</li></ul>
+</div>
+<br>
+
+<h3>Example: Automatic synchronization when a USB stick is inserted</h3>
+
+Save an <span class="file-path">.ffs_batch</span> configuration in the USB stick's root directory,
+(e.g., <span class="file-path">H:\</span>) and let FreeFileSync run it when the stick is mounted.
+But, instead of hard coding the USB drive letter <span class="file-path">H:\</span> (which may change occasionally),
+refer to the USB stick via its <a href="https://freefilesync.org/manual.php?topic=variable-drive-letters"><b>volume label</b></a> instead.<br>
+<br>
+Configure RealTimeSync as follows:
+<half-line></half-line>
+
+<div style="display:inline-block; text-align: center;">
+	<img src="./Manual - FreeFileSync_files/realtimesync-monitor-usb.png" width="455" height="377" class="screen-snippet" alt="Monitor USB stick insert"><br>
+
+	<i>"Backup" is the volume label of the USB stick in our example.</i>
+</div>
+<br><br>
+
+Whenever directory <span class="file-path">H:\Data</span> becomes available, RealTimeSync executes the command line which starts the batch job located
+on the stick. RealTimeSync will also trigger each time files are modified in <span class="file-path">H:\Data</span>.
+
+<div class="bluebox">
+	<b>Note</b><br>
+	The full path of the last changed file and the action that triggered the
+	change notification (create, update or delete) are written
+	to the environment variables <b><span class="command-line">%change_path%</span></b> and <b><span class="command-line">%change_action%</span></b>.<br>
+	They are <b>only visible</b> for the command line that RealTimeSync is executing.
+</div>
+<br>
+
+
+<h3>Example: Log names of changed files and directories</h3>
+
+Log all changes to a file: (Windows)<br>
+<div class="graybox">
+	<div class="command-line">echo %change_action% %change_path% &gt;&gt; %csidl_Desktop%\log.txt</div>
+</div>
+<br>
+Log all changes to a file: (Linux/macOS)<br>
+<div class="graybox">
+	<div class="command-line">echo $change_action $change_path &gt;&gt; ~/Desktop/log.txt</div>
+</div>
+<br>
+
+
+<h3>Limitations:</h3>
+<ul>
+	<li>If multiple changes occur simultaneously, only the first file's path is written to <b><span class="command-line">%change_path%</span></b>.
+		<br><br>
+	</li><li>While RealTimeSync is executing the command line, monitoring for changed files is temporarily inactive.
+		<br><br>
+	</li><li>RealTimeSync relies on receiving change notifications from the operating system.
+		In some cases it just doesn't receive any, e.g. a network path with badly-written/incomplete driver implementation.
+		These buggy drivers often do not fail with an error code, but just do nothing.
+</li></ul>
+<br>
+
+The command line usually starts a synchronization task using FreeFileSync, which generates additional file change notifications.
+Therefore, the RealTimeSync change detection has to be deactivated to not go into an endless loop.
+On the other hand, it is not likely that changes (other than those from FreeFileSync) happen in first place
+since RealTimeSync runs the command line only after the user-specified idle time has passed.
+In any case, files changed during the execution of FreeFileSync will be synchronized the next time FreeFileSync runs.
+</div>
+<div class="description manual-chapter">
+<h2>RealTimeSync: Run as Service <span style="font-weight: normal">(Windows)</span></h2>
+
+RealTimeSync runs as a background process, requiring no further interaction.
+There are several ways to start it automatically, depending on your needs.
+Generally, the goal is to execute a command line of the form:
+
+<div class="graybox">
+	<div class="command-line">&lt;FreeFileSync installation folder&gt;\RealTimeSync.exe &lt;path to *.ffs_real or *.ffs_batch file&gt;</div>
+</div>
+
+e.g.:
+<div class="graybox">
+	<div class="command-line">"C:\Program Files\FreeFileSync\RealTimeSync.exe" "D:\Backup Projects.ffs_real"</div>
+</div>
+<br>
+
+
+<h3>Example: Run RealTimeSync on Windows login</h3>
+
+Create a shortcut with the command line above as target, then place it in the Windows autostart folder.
+(Type <span class="command-line"><b>shell:startup</b></span> in the Windows Explorer address bar to find the folder quickly.)
+<br><br>
+
+<img src="./Manual - FreeFileSync_files/realtimesync-create-shortcut.png" width="614" height="336" class="screen-snippet" alt="Create shortcut"><br><br>
+<img src="./Manual - FreeFileSync_files/realtimesync-shortcut-properties.png" width="363" height="428" class="screen-snippet" alt="Shortcut properties">
+<br><br>
+
+
+<h3>Example: Start RealTimeSync as a Service</h3>
+To keep RealTimeSync running irrespective of currently logged-in users:
+Create a task in Windows task scheduler to run the command line above when the system starts.
+See <a href="https://freefilesync.org/manual.php?topic=schedule-batch-jobs"><b>Schedule Batch Jobs</b></a> for an example of how to add a task.
+Then set the task to run under the <b>SYSTEM</b> account, which is always running in the background.
+<br><br>
+
+<img src="./Manual - FreeFileSync_files/realtimesync-schedule.png" width="561" height="266" class="screen-snippet" alt="Schedule RealTimeSync">
+</div>
+<div class="description manual-chapter">
+<style>
+	.cron-entries td
+	{
+		text-align: center;
+	}
+</style>
+
+<h2>Schedule Batch Jobs</h2>
+
+<ol>
+	<li>Create a batch job in FreeFileSync by selecting: <b>Menu → File → Save as a batch job...</b>
+		<br>
+		<img src="./Manual - FreeFileSync_files/setup-batch-job.png" width="573" height="269" class="screen-snippet" alt="Setup a FreeFileSync batch job">
+		<br><br>
+
+
+	</li><li>By default, FreeFileSync displays a progress dialog during synchronization and
+		will wait while the summary dialog is shown.
+		If the progress dialog is not needed, enable the <b>Run minimized</b> checkbox and
+		also set <b>Auto-Close</b> if you want to skip the summary dialog at the end.
+		<br>
+
+		<div class="bluebox">
+			<b>Note</b><br>
+			You can make the progress dialog visible at any time during synchronization by double-clicking the
+			FreeFileSync icon in the notification area, if it's initially hidden.
+		</div>
+		<br>
+
+	</li><li>To prevent error or warning messages from delaying synchronization when no user is present,
+	    either enable <b>Ignore errors</b> or set <b>Cancel</b> to halt at the first error.<br>
+		&nbsp;
+
+	</li><li>You can start the FreeFileSync batch job by double-clicking the <span class="file-path">.ffs_batch</span> file
+	    or by scheduling it using your operating system's scheduler:
+		<half-line></half-line>
+		<ul>
+			<li><a href="https://freefilesync.org/manual.php?topic=all#windows"><b>Windows</b>: Task Scheduler</a>
+			</li><li><a href="https://freefilesync.org/manual.php?topic=all#macos"><b>macOS</b>: Automator and Calendar</a>
+			</li><li><a href="https://freefilesync.org/manual.php?topic=all#linux"><b>Linux</b>/macOS: Cron Job</a>
+		</li></ul>
+</li></ol>
+<br>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	Enable <b>Auto-Close</b> and <b>Ignore errors/Cancel</b> if the <span class="file-path">.ffs_batch</span> file
+	is scheduled to run under a <b>different user account</b>.
+	With no one there to close the results dialog manually,	the task would hang indefinitely.
+</div>
+
+<br><br>
+<hr>
+
+<a id="windows" href="https://freefilesync.org/manual.php?topic=all#windows">
+	<h3><b>Windows</b>: Task Scheduler</h3>
+</a>
+<ol start="5">
+	<li>Open the Task Scheduler either via the start menu, or enter <span class="command-line"><b>taskschd.msc</b></span> in the run dialog (keyboard shortcut: Windows + R).
+		<half-line></half-line>
+
+	</li><li>Create a new <b>basic task</b> and follow the wizard steps.
+		<half-line></half-line>
+
+	</li><li>Make <b>Program/script</b> point to the location of FreeFileSync.exe and insert the
+		<span class="file-path">.ffs_batch</span> file into <b>Add arguments</b>.
+		<half-line></half-line>
+
+	</li><li>Put <b>quotation marks</b> around paths with spaces to prevent misinterpretation as multiple non-existent paths.
+	 	e.g. like <span class="file-path">"D:\Backup Projects.ffs_batch"</span><br>
+
+		<img src="./Manual - FreeFileSync_files/windows-scheduler.png" width="560" height="266" class="screen-snippet" alt="Windows Task Scheduler">
+</li></ol>
+<br>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	<ul>
+		<li><i>Program/script</i> always needs to point to an executable file like FreeFileSync.exe even
+			when the <span class="file-path">.ffs_batch</span> file association is registered.
+			If an <span class="file-path">.ffs_batch</span> file was entered instead, the task would return with
+			error code 2147942593 (0x800700C1), "%1 is not a valid Win32 application".
+			<!-- For Windows 8 and later this limitation does not apply and you may enter the .ffs_batch
+				file path directly into <i>Program/script</i> and leave out <i>Add arguments</i>.
+			=> sadly not true (anymore?) https://freefilesync.org/forum/viewtopic.php?t=5952#p19589 -->
+
+		</li><li>If you schedule FreeFileSync to run under a different user account, note that the configuration file
+			<span class="file-path">GlobalSettings.xml</span> will also be read from a different path,
+			<span class="file-path">C:\Users\&lt;username&gt;\AppData\Roaming\FreeFileSync</span>,
+			or in the case of the SYSTEM account from
+			<span class="file-path">C:\Windows\System32\config\systemprofile\AppData\Roaming\FreeFileSync</span>.<br>
+			You can force usage of a particular <span class="file-path">GlobalSettings.xml</span> file by passing
+			it as a <a href="https://freefilesync.org/manual.php?topic=command-line"><b>Command Line</b></a> parameter.
+	</li></ul>
+</div>
+<br><br>
+<hr>
+
+<a id="macos" href="https://freefilesync.org/manual.php?topic=all#macos">
+	<h3><b>macOS</b>: Automator and Calendar</h3>
+</a>
+<ol start="5">
+	<li>Open Launchpad and launch <b>Automator</b>.<br>
+		<img src="./Manual - FreeFileSync_files/launch-automator.png" width="283" height="244" class="screen-snippet" alt="Launch macOS Automator"><br>&nbsp;
+
+	</li><li>Create a new <b>Calendar Alarm</b>.<br>
+		<img src="./Manual - FreeFileSync_files/new-calendar-alarm.png" width="539" height="304" class="screen-snippet" alt="Create Calendar Alarm"><br>&nbsp;
+
+	</li><li>Drag and drop the <span class="file-path">.ffs_batch</span> file on the workflow panel.<br>
+		<img src="./Manual - FreeFileSync_files/automator-file-dropped.png" width="547" height="257" class="screen-snippet" alt="Drop FreeFileSync batch file in Automator"><br>&nbsp;
+
+	</li><li>Double-click <i>Actions / Files &amp; Folders / <b>Open Finder Items</b></i> to add it to the workflow.<br>
+		<img src="./Manual - FreeFileSync_files/open-finder-items.png" width="879" height="369" class="screen-snippet" alt="Add open Finder items"><br>&nbsp;
+
+	</li><li>Go to <b>File → Save...</b> and save the Automator job.<br>
+		<img src="./Manual - FreeFileSync_files/save-automator.png" width="443" height="98" class="screen-snippet" alt="Save Automator job"><br>&nbsp;
+
+	</li><li>The Calendar app will open automatically with the Automator job scheduled for today.
+	    You can now select a different time for synchronization or make it a recurring task.<br>
+		<img src="./Manual - FreeFileSync_files/calendar-job-added.png" width="481" height="419" class="screen-snippet" alt="Edit batch job in Calendar">
+</li></ol>
+<br><br>
+<hr>
+
+<a id="linux" href="https://freefilesync.org/manual.php?topic=all#linux">
+	<h3><b>Linux</b>/macOS: Cron Job</h3>
+</a>
+
+Cron runs arbitrary commands at specified intervals.<br>
+<br>
+To schedule a FreeFileSync batch job,
+construct a command line for cron consisting of the path to the FreeFileSync executable
+followed by the path to the FreeFileSync batch job, e.g. 
+
+<div class="graybox">
+	<div class="command-line">
+		/opt/FreeFileSync/FreeFileSync "/home/zenju/Backup Projects.ffs_batch"
+	</div>
+</div>
+<br>
+
+<b>macOS</b>: The executable is located inside the application package,
+e.g. for an all-users installation:
+<div class="graybox">
+	<div class="command-line">
+		/Applications/FreeFileSync.app/Contents/MacOS/FreeFileSync
+	</div>
+</div>
+<br>
+
+Open <b>cron</b>'s <b>tab</b>le of scheduled jobs for editing:
+<div class="graybox">
+	<div class="command-line">
+		crontab -e
+	</div>
+</div>
+
+<half-line></half-line>
+<img src="./Manual - FreeFileSync_files/crontab.png" width="977" height="360" class="screen-snippet" alt="Edit crontab"><br>&nbsp;
+
+<div class="bluebox">
+	<b>Note</b><br>
+	Cron might use a text editor you are not familiar with.
+	A different editor can be selected via the "<b>EDITOR</b>" environment variable,
+	e.g. <b>nano</b>, or <b>gedit</b>:<br>
+	<half-line></half-line>
+	<div class="graybox">
+		<div class="command-line">
+			EDITOR=nano crontab -e
+		</div>
+	</div>
+	<div style="text-align: center;"><i>Example: Start crontab using the nano text editor</i></div>
+</div>
+<br>
+
+Each crontab line begins with conditions for recurring execution of the command line that follows.
+Cron's basic concept is to run a command <i>every minute</i> unless <b>constraints</b> are applied:
+<br><br>
+
+To run <i>every hour</i>, set the <i>minute</i> to a fixed value:
+<div class="graybox">
+	<div class="command-line">
+		<table role="presentation" class="cron-entries">
+			<tbody><tr><td style="padding:0">#</td> <td>minute</td>   <td>hour</td> <td>day of month</td> <td>month</td> <td>day of week</td></tr>
+			<tr><td></td>                    <td><b>0</b></td> <td>*</td>    <td>*</td>            <td>*</td>     <td>*</td></tr>
+		</tbody></table>
+	</div>
+</div>
+<br>
+
+To run once <i>every day</i>, set both <i>minute and hour</i>; e.g. run daily at 17:00:
+<div class="graybox">
+	<div class="command-line">
+		<table role="presentation" class="cron-entries">
+			<tbody><tr><td style="padding:0">#</td> <td>minute</td>   <td>hour</td>      <td>day of month</td> <td>month</td> <td>day of week</td></tr>
+			<tr><td></td>                    <td><b>0</b></td> <td><b>17</b></td> <td>*</td>            <td>*</td>     <td>*</td></tr>
+		</tbody></table>
+	</div>
+</div>
+<br>
+
+Multiple items are separated by "<span class="command-line"><b>,</b></span>", 
+ranges specified using "<span class="command-line"><b>-</b></span>",
+and interval steps by "<span class="command-line"><b>/</b></span>".
+<div class="graybox">
+	<div class="command-line">
+		<table role="presentation" class="cron-entries">
+			<tbody><tr><td style="padding:0">#</td><td>minute</td>      <td>hour</td>        <td>day of month</td> <td>month</td> <td>day of week</td></tr>
+			<tr><td></td>                   <td><b>*/10</b></td> <td><b>9-17</b></td> <td>*</td>            <td>*</td>     <td><b>mon,fri</b></td></tr>
+		</tbody></table>
+	</div>
+</div>
+<div style="text-align: center;"><i>Example: Run every 10 minutes but only from 9:00 to 17:00 and only on Monday and Friday</i></div>
+<br>
+
+To run once after each <i>system startup</i>, use alternative syntax "<span class="command-line"><b>@reboot</b></span>":
+<div class="graybox">
+	<div class="command-line">
+		<b>@reboot &nbsp; sleep 60</b>; /opt/FreeFileSync/FreeFileSync "/home/zenju/Backup Projects.ffs_batch"
+	</div>
+</div>
+<div style="text-align: center;"><i>Example: Start synchronization 60 seconds after system reboot</i></div>
+<br>
+
+<div class="bluebox">
+	<b>Troubleshooting</b><br>
+
+	If there's no visible activity or synchronization log generated when Cron runs,
+	redirect the standard <b>output</b> and <b>error streams</b> to a log file.<br>
+	This will allow you to confirm whether Cron executed, and whether any diagnostic information was emitted.<br>
+	<half-line></half-line>
+
+	<div class="graybox">
+		<div class="command-line">
+			/opt/FreeFileSync/FreeFileSync "/home/zenju/Backup Projects.ffs_batch" <b>&gt;&gt;</b> /home/zenju/Desktop/<b>cron_log.txt</b> <b>2&gt;&amp;1</b>
+		</div>
+	</div>
+	<div style="text-align: center;">
+		<i>Example: Standard output is appended to <b>cron_log.txt</b> via <b>&gt;&gt;</b>.<br>
+		   <b>2&gt;&amp;1</b> redirects the error stream(<b>2</b>) to standard output stream(<b>1</b>).</i>
+	</div>
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>Scripting</h2>
+
+When FreeFileSync is run via the <a href="https://freefilesync.org/manual.php?topic=command-line"><b>command line</b></a>,
+the synchronization result is written to <b>standard output</b> in <b>JSON</b> format.
+This output can be evaluated by scripts to customize functionality.<br>
+<br>
+
+Windows: To view FreeFileSync's standard output, the pipe (<b>|</b>) operator is required
+because the operating system classifies FreeFileSync as a GUI application rather than a console application:
+<div class="graybox">
+	<div class="command-line">
+		FreeFileSync.exe "D:\Backup Projects.ffs_batch" <b>| more</b>
+	</div>
+</div>
+
+
+The command prints JSON data such as:
+<div class="graybox">
+	<div class="command-line">
+		{<br>
+			&nbsp;&nbsp;"syncResult": "success",
+			&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-family:initial">→ can be: <em>success, warning, error, cancelled</em></span><br>
+			&nbsp;&nbsp;"startTime": "2026-12-28T09:05:42+00:00",<br>
+			&nbsp;&nbsp;"totalTimeSec": 12,<br>
+			&nbsp;&nbsp;"errors": 0,<br>
+			&nbsp;&nbsp;"warnings": 0,<br>
+			&nbsp;&nbsp;"totalItems": 1000,<br>
+			&nbsp;&nbsp;"totalBytes": 1024,<br>
+			&nbsp;&nbsp;"processedItems": 1000,<br>
+			&nbsp;&nbsp;"processedBytes": 1024,<br>
+			&nbsp;&nbsp;"logFile": "D:\\Logs\\Backup Projects 2026-12-28 090542.123.html"<br>
+		}<br>
+	</div>
+</div>
+<br>
+
+
+<h3>Parsing sync result via PowerShell</h3>
+
+Windows batch scripts (<span class="file-path">.cmd/.bat</span>) cannot parse JSON, so PowerShell can be used instead:<br>
+<br>
+Example: Delete unnecessary log files
+<div class="graybox">
+	<div class="command-line">
+		<span class="command-line-comment">#run an .ffs_batch config and parse the JSON output</span><br>
+		$data = &amp; "C:\Program Files\FreeFileSync\FreeFileSync.exe" "D:\Backup Projects.ffs_batch" <b>| ConvertFrom-Json</b><br>
+		<br>
+		<span class="command-line-comment">#delete the log file if no items were synced</span><br>
+		if ($data.syncResult -eq "success" -and $data.totalItems -eq 0)<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;Remove-Item $data.logFile<br>
+	</div>
+</div>
+<br>
+
+
+<h3>Parsing sync result via Python</h3>
+On Linux, the same task can be implemented using Python:
+<div class="graybox">
+	<div class="command-line">
+		#!/usr/bin/env python3<br>
+		<br>
+		import json, subprocess, os<br>
+		<br>
+		<span class="command-line-comment">#run an .ffs_batch config and parse the JSON output</span><br>
+		result = subprocess.run(<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;["/opt/FreeFileSync/FreeFileSync", "/home/zenju/Backup Projects.ffs_batch"], <b>stdout=subprocess.PIPE</b>, text=True)<br>
+		<br>
+		data = json.loads(result.stdout)<br>
+		<br>
+		<span class="command-line-comment">#delete the log file if no items were synced</span><br>
+		if data["syncResult"] == "success" and data["totalItems"] == 0:<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;os.remove(data["logFile"])<br>
+	</div>
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>Synchronization Settings</h2>
+
+<img src="./Manual - FreeFileSync_files/synchronization-settings.png" width="606" height="428" class="screen-snippet" alt="Synchronization settings dialog">
+<br><br>
+
+
+<h3>Synchronization Variants</h3>
+
+Three basic variants are available:<br><br>
+
+<ul>
+	<li>If both left and right folders contain files you're working on, and you want changes
+		(creates, updates, and deletes) to flow in both directions, then select <b>Two way</b>.<br>
+		Database files ("<span class="file-path">sync.ffs_db</span>") will be created
+		after the first sync and be used to compare the current file system state against the last synchronization
+		in order to determine the sync directions.
+		<br><br>
+
+	</li><li>If one folder contains your work files and the other is for backup, then select the <b>Mirror</b> variant.<br>
+		The left folder is the source and the right folder is the target.
+		The synchronization will create and delete files on the target as needed until it is an exact copy of the source.
+		<br><br>
+
+	</li><li>If you only want to add files to your backup, but never delete, then select the <b>Update</b> variant.<br>
+		Files deleted on the source side will <i>not be deleted</i> on the backup drive
+		(e.g. after you've made room for new photos on a digital camera).
+		On the other hand, files deleted on the backup drive will <i>not be copied again</i>
+		(e.g. after you have removed photos you don't want to keep).
+</li></ul>
+<br>
+
+In order to handle special synchronization scenarios, you can also set up <b>Custom</b> rules.
+These can either be based on the categories determined after folder comparison (left/right only, left/right newer), or
+on detected changes (create, update, delete) if you select <i>Use database file to detect changes</i>.
+<br><br>
+
+
+<h3 id="moved-files">Detect Moved Files</h3>
+
+FreeFileSync is able to detect moved files and apply the same move efficiently on the target side during
+synchronization instead of a slow copy and delete.
+To make this work, <b>Use database file to detect changes</b> must be checked
+and the <b>file system must support file IDs</b>.<br>
+<br>
+
+<div class="bluebox">
+	<b>Note</b>
+	<ul>
+		<li>Detection of moved files is not yet possible when synchronizing a folder pair for the first time.
+			Only starting with the <b>second sync</b> the database files are available to determine moved files.
+
+		</li><li>Detection is <b>not supported</b> on file systems that <b>don't have stable file IDs</b>.
+			Most notably, certain file moves on <b>FAT</b> file systems cannot be detected.
+			Also, protocols like <b>SFTP</b> do not support move detection.
+			In these cases, FreeFileSync will automatically fall back to "copy and delete".
+	</li></ul>
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>SFTP and FTP Setup</h2>
+
+FreeFileSync supports synchronization with SFTP and FTP when you enter your login information in the cloud folder selection dialog:
+<img src="./Manual - FreeFileSync_files/sftp-cloud-picker.png" width="28" height="24" alt="Cloud folder button" style="vertical-align: middle;">
+<half-line></half-line>
+
+<img src="./Manual - FreeFileSync_files/sftp-login.png" width="480" height="276" class="screen-snippet" alt="Enter SFTP login data">
+<br><br>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	If the (S)FTP server sets file <b>modification times</b> to the <b>current time</b>,
+	you can use <a href="https://freefilesync.org/manual.php?topic=comparison-settings"><b>Compare by File Size</b></a> as a workaround.
+	Alternatively, set up the <i>Two-way</i> synchronization variant to have files with
+	newer dates copied back from the server during the next sync.
+</div>
+<br>
+
+
+<h3>Configure SFTP for Best Performance</h3>
+By default, FreeFileSync creates one connection to the server with a single SFTP channel,
+meaning only one SFTP command can be sent or received at a time.
+Since most of this time is spent waiting due to the high latency of the remote connection,
+you can speed up reading large folder hierarchies by increasing both the connection and channel count.<br>
+<br>
+<em>The folder reading time is reduced by a factor of <b>N</b> x <b>M</b> when using N connections, each with M channels.</em>
+<br><br>
+
+
+<b>Example</b>: Using 10 connections with 2 channels each can make folder reading up to <b>20</b> times faster.<br>
+
+<half-line></half-line>
+<img src="./Manual - FreeFileSync_files/sftp-performance.png" width="458" height="147" class="screen-snippet" alt="Set up SFTP for best performance">
+<half-line></half-line>
+
+<ul>
+	<li>Creating additional connections and channels takes time.
+		If you're scanning a small remote folder, setting up too many connections and channels might slow down the process.
+		Creating extra connections is slower than creating extra channels.<br>&nbsp;
+
+	</li><li>SFTP servers have internal limits on the number of allowed connections and channels.
+		Generally, servers expect one connection per user, so this number should be kept rather low.
+		If too many connections and channels are used, the server may decide to stop responding.<br>&nbsp;
+
+	</li><li>Unlike connections, additional SFTP channels are only used during folder reading (comparison), not during synchronization.<br>&nbsp;
+
+	</li><li><b>Enable compression</b> to improve performance if the connection to the SFTP server is <em>slow</em> and the data is mostly <em>uncompressed</em>
+		(e.g. transferring text files over a slow internet connection).
+		However, if the connection is very fast (e.g. a local network) or the data is already compressed (e.g. zip files),
+		the CPU overhead of the zlib compression algorithm <em>might slow transfer speeds</em>.
+		In such cases the option is better left unchecked.
+</li></ul>
+<br>
+<div class="bluebox">
+	<b>Advice</b><br>
+	Start with low values and test different combinations of connections and channels
+	for your SFTP synchronization scenario find the best speed.
+	Note that FreeFileSync <b>reuses existing</b> SFTP connections and channels.
+	Therefore, <b>restart</b> FreeFileSync before testing SFTP speed.
+</div>
+</div>
+<div class="description manual-chapter">
+<style>
+	.tip
+	{
+	    display: block;
+		font-weight: bold;
+		margin-bottom: 5px;
+		text-align: left;
+	}
+	.separation_line
+	{
+		border-bottom: 1px solid #AAA;
+		margin: 20px 0 10px 0;
+	}
+</style>
+
+<h2>Tips and Tricks</h2>
+
+<div class="separation_line"></div>
+
+<a class="tip" id="single-click-settings-change" href="https://freefilesync.org/manual.php?topic=all#single-click-settings-change">
+	Change settings with a single mouse click: Press and hold the right mouse button until the context menu is shown, then release while over the selection:
+</a>
+<img src="./Manual - FreeFileSync_files/com-settings-context.png" width="366" height="74" class="screen-snippet" style="vertical-align: top;" alt="Comparison settings context menu">
+<img src="./Manual - FreeFileSync_files/filter-context.png" width="227" height="84" class="screen-snippet" style="vertical-align: top;" alt="Filter context menu">
+<img src="./Manual - FreeFileSync_files/sync-settings-context.png" width="380" height="69" class="screen-snippet" style="vertical-align: top;" alt="Synchronization settings context menu"><br>
+<div class="separation_line"></div>
+
+<a class="tip" id="select-multiple-configurations" href="https://freefilesync.org/manual.php?topic=all#select-multiple-configurations">
+	Select multiple configurations at a time:
+</a>
+<img src="./Manual - FreeFileSync_files/config-multiple-selection.png" width="230" height="230" class="screen-snippet" alt="Select multiple configurations" style="float:left; margin-right:10px">
+Select multiple items with the mouse, and refine the selection by holding the CTRL key while clicking.<br>
+<div style="clear:both"></div>
+<div class="separation_line"></div>
+
+<a class="tip" id="start-comparison-directly" href="https://freefilesync.org/manual.php?topic=all#start-comparison-directly">
+	Start comparison directly by double-clicking on a configuration:
+</a>
+<img src="./Manual - FreeFileSync_files/config-double-click.png" width="230" height="230" class="screen-snippet" alt="Double-click on configuration">
+<div class="separation_line"></div>
+
+<a class="tip" id="sync-selection" href="https://freefilesync.org/manual.php?topic=all#sync-selection">
+	Run a partial synchronization only for the currently selected files:
+</a>
+<img src="./Manual - FreeFileSync_files/sync-selection.png" width="348" height="189" class="screen-snippet" alt="Synchronize Selection">
+<div class="separation_line"></div>
+
+<a class="tip" id="sync-multiple-folders" href="https://freefilesync.org/manual.php?topic=all#sync-multiple-folders">
+	Synchronize multiple folder pairs at a time with different configurations:
+</a>
+<img src="./Manual - FreeFileSync_files/add-folder-pair.png" width="402" height="88" class="screen-snippet" alt="Add folder pair">
+<div class="separation_line"></div>
+
+<a class="tip" id="start-sync-directly" href="https://freefilesync.org/manual.php?topic=all#start-sync-directly">
+	Start synchronization directly without clicking on compare first:
+</a>
+<img src="./Manual - FreeFileSync_files/direct-synchronize.png" width="254" height="58" class="screen-snippet" alt="Start synchronization directly">
+<div class="separation_line"></div>
+
+<a class="tip" id="mouse-window-drag" href="https://freefilesync.org/manual.php?topic=all#mouse-window-drag">
+	Move a window by clicking on an empty area and holding the mouse button:
+</a>
+<img src="./Manual - FreeFileSync_files/dialog-drag-move.png" width="688" height="58" class="screen-snippet" alt="Move dialog via mouse">
+<div class="separation_line"></div>
+
+<a class="tip" id="open-config-from-explorer" href="https://freefilesync.org/manual.php?topic=all#open-config-from-explorer">
+	Open a batch configuration for edit via the Windows Explorer context menu:
+</a>
+<img src="./Manual - FreeFileSync_files/explorer-context.png" width="296" height="144" class="screen-snippet" alt="Explorer context menu">
+<div class="separation_line"></div>
+
+<a class="tip" id="two-folder-drop" href="https://freefilesync.org/manual.php?topic=all#two-folder-drop">
+	Drag and drop two folders at a time from Windows Explorer to fill a folder pair in one go:
+</a>
+<img src="./Manual - FreeFileSync_files/two-folder-drop.png" width="565" height="176" class="screen-snippet" alt="Two-folder drop">
+<div class="separation_line"></div>
+
+<a class="tip" id="copy-to-alternate-folder" href="https://freefilesync.org/manual.php?topic=all#copy-to-alternate-folder">
+	Copy files selected on the main dialog to an alternate folder and thous saving a "diff":
+</a>
+<img src="./Manual - FreeFileSync_files/copy-alternative-path.png" width="319" height="130" class="screen-snippet" alt="Copy to alternative path">
+<div class="separation_line"></div>
+
+<a class="tip" id="variable-drive-letter" href="https://freefilesync.org/manual.php?topic=all#variable-drive-letter">
+	Use a volume label instead of a drive letter:
+</a>
+<img src="./Manual - FreeFileSync_files/path-by-volume-name.png" width="607" height="158" class="screen-snippet" alt="Drive letter by volume name">
+<div class="separation_line"></div>
+
+<a class="tip" id="show-thumbnails" href="https://freefilesync.org/manual.php?topic=all#show-thumbnails">
+	Show thumbnail icons via the column header context menu:
+</a>
+<img src="./Manual - FreeFileSync_files/show-thumbnails.png" width="260" height="344" class="screen-snippet" alt="Show thumbnail icons">
+<div class="separation_line"></div>
+
+<a class="tip" id="save-view-filter" href="https://freefilesync.org/manual.php?topic=all#save-view-filter">
+	Save the current view filter selection as default:
+</a>
+<img src="./Manual - FreeFileSync_files/view-filter-default.png" width="265" height="48" class="screen-snippet" alt="Save view filter settings">
+<div class="separation_line"></div>
+
+<a class="tip" id="remove-local-settings" href="https://freefilesync.org/manual.php?topic=all#remove-local-settings">
+	Remove local settings from individual folder pairs:
+</a>
+<img src="./Manual - FreeFileSync_files/remove-local-settings.png" width="296" height="110" class="screen-snippet" alt="Remove local settings">
+<div class="separation_line"></div>
+
+<a class="tip" id="remove-obsolete-paths" href="https://freefilesync.org/manual.php?topic=all#remove-obsolete-paths">
+	Remove obsolete paths from the folder drop-down by using mouse hover and Delete key:
+</a>
+<img src="./Manual - FreeFileSync_files/remove-drop-down-path.png" width="335" height="153" class="screen-snippet" alt="Remove drop-down path">
+<div class="separation_line"></div>
+
+<a class="tip" id="select-time-span" href="https://freefilesync.org/manual.php?topic=all#select-time-span">
+	Select a time span for files to include via the date column context menu:
+</a>
+<img src="./Manual - FreeFileSync_files/select-time-span.png" width="679" height="347" class="screen-snippet" alt="Select time span">
+<div class="separation_line"></div>
+
+<a class="tip" id="double-click-dialog-confirm" href="https://freefilesync.org/manual.php?topic=all#double-click-dialog-confirm">
+	Double-click on comparison and synchronization variants to confirm the dialog:
+</a>
+<img src="./Manual - FreeFileSync_files/comparison-variant-double-click.png" width="186" height="197" class="screen-snippet" alt="Double-click comparison variant">
+<img src="./Manual - FreeFileSync_files/synchronization-variant-double-click.png" width="133" height="228" class="screen-snippet" alt="Double-click synchronization variant">
+<div class="separation_line"></div>
+
+<a class="tip" id="multi-rename" href="https://freefilesync.org/manual.php?topic=all#multi-rename">
+	Select multiple files and rename all of them simultaneously (via context menu or F2 key):
+</a>
+<img src="./Manual - FreeFileSync_files/multi-rename.png" width="426" height="329" class="screen-snippet" alt="File rename dialog">
+
+
+
+
+</div>
+<div class="description manual-chapter">
+<h2>Variable Drive Letters</h2>
+
+USB memory sticks or external hard disks often get assigned different
+drive letters than the last time they were plugged into the computer.
+FreeFileSync offers the following solutions:
+<br><br>
+
+<b>Option 1: </b>Specify a path by using a <b>unique volume label</b> instead of a drive letter:
+
+<div class="graybox">
+	E.g. <span class="file-path"><b>[</b><i>Backup-Disk</i><b>]\</b>folder</span>
+</div>
+instead of <span class="file-path">E:\folder</span> when the USB stick in drive
+<span class="file-path">E:</span> is named "Backup-Disk".<br>
+You can change a volume label by right-clicking on the drive letter in Windows Explorer and selecting <b>Rename</b>.
+<br>
+<br>
+
+
+<b>Option 2: </b>Refer to a disk volume by its <b>unique GUID</b>:
+
+<div class="graybox">
+	E.g. <span class="file-path"><b>\\?\Volume{</b>01234567-89ab-cdef-0123-456789abcdef<b>}\</b>folder</span>
+</div>
+A volume GUID uniquely identifies a particular drive partition, and will not change over time.
+To get an overview of all volume GUIDs for mounted drives on the system you can run the <b>mountvol</b> command-line tool.
+<br>
+<half-line></half-line>
+<br>
+
+<div class="bluebox">
+	<b>Note</b><br>
+	It is <b>not required to look up and enter</b> a volume label, volume GUID, or macro manually.
+	Simply select an alternative path from the drop-down menu:<br>
+	<img src="./Manual - FreeFileSync_files/path-by-volume-name.png" width="607" height="158" class="screen-snippet" alt="Drive letter by volume label">
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>File Versioning</h2>
+
+When you need to preserve files that have been deleted or overwritten,
+selecting <b>Recycle bin</b> in synchronization settings is often sufficient.
+However, this is only available for local drives and offers
+limited control over how files are stored and how long they are kept.
+FreeFileSync therefore has an additional option, <b>Versioning</b>.
+<br><br>
+
+
+<h3>1. Keep only the most recent versions</h3>
+
+In synchronization settings, set deletion handling to <b>Versioning</b> and naming convention to <b>Replace</b>.
+
+Deleted files are moved to the specified folder without any added decoration, replacing older versions that exist.<br>
+<img src="./Manual - FreeFileSync_files/versioning.png" width="609" height="114" class="screen-snippet" alt="Versioning">
+<br><br>
+
+
+<h3>2. Keep multiple versions of old files</h3>
+<ol type="A">
+	<li>Set deletion handling to <b>Versioning</b> and naming convention to <b>Time stamp [File]</b>.
+		
+		FreeFileSync moves deleted files into the specified folder and appends a time stamp to each file name.
+		The folder structure is preserved, making it easy to access older versions via a file browser.
+		<half-line></half-line>
+
+		<b>Example:</b> Last versions of the file <span class="file-path">Folder\File.txt</span> inside folder <span class="file-path">D:\Revisions</span>
+		<div class="graybox">
+			<div class="file-path">
+				D:\Revisions\Folder\File.txt <b>2020-12-11 111111</b>.txt<br>
+				D:\Revisions\Folder\File.txt <b>2020-12-12 122222</b>.txt<br>
+				D:\Revisions\Folder\File.txt <b>2020-12-13 133333</b>.txt
+			</div>
+		</div>
+		<br>
+
+	</li><li>With naming convention <b>Time stamp [Folder]</b> files are moved into a time-stamped subfolder
+		within the versioning folder, while their original names are preserved.
+		This allows you to manually undo a synchronization by moving files from the
+		versioning folder back to their original locations.
+		<half-line></half-line>
+
+		<b>Example:</b> Last versions of the file <span class="file-path">Folder\File.txt</span> inside folder <span class="file-path">D:\Revisions</span>
+		<div class="graybox">
+			<div class="file-path">
+				D:\Revisions\<b>2020-12-11 111111</b>\Folder\File.txt<br>
+				D:\Revisions\<b>2020-12-12 122222</b>\Folder\File.txt<br>
+				D:\Revisions\<b>2020-12-13 133333</b>\Folder\File.txt
+			</div>
+		</div>
+</li></ol>
+<br>
+
+
+<h3>3. Save versions at certain intervals</h3>
+
+Using the <b>Replace</b> naming convention, you can control version granularity
+by adding <a href="https://freefilesync.org/manual.php?topic=macros"><b>Macros</b></a>
+to the versioning folder path.
+For example, to save deleted files daily, add the <b><span class="command-line">%date%</span></b> macro:
+<br><br>
+
+<b>Example:</b> Last versions of the file <span class="file-path">Folder\File.txt</span> inside folder <span class="file-path">D:\Revisions\%date%</span>
+<div class="graybox">
+	<div class="file-path">
+		D:\Revisions\<b>2020-12-11</b>\Folder\File.txt<br>
+		D:\Revisions\<b>2020-12-12</b>\Folder\File.txt<br>
+		D:\Revisions\<b>2020-12-13</b>\Folder\File.txt
+	</div>
+</div>
+</div>
+<div class="description manual-chapter">
+<h2>Volume Shadow Copy<span style="font-weight: normal"> (Windows only)</span></h2>
+
+FreeFileSync supports copying locked or in-use files by creating a Volume Shadow Copy of the source drive.
+You can configure this feature via <b>Menu → Tools → Options: Copy locked files</b>.
+<br><br>
+
+<div class="bluebox">
+	<b>Note</b>
+	<ul>
+		<li>The volume snapshot created by the Volume Shadow Copy Service is only used for copying files that are currently locked.
+		</li><li>Accessing the Volume Shadow Copy Service requires FreeFileSync to run with administrator privileges.
+	</li></ul>
+</div>
+</div>
+		</div>
+
+	
+		</section>
+		<div style="clear:both"></div>
+	</div>
+
+	<footer>
+		<a href="https://freefilesync.org/privacy.php" rel="nofollow" style="flex-grow:1;">Privacy Policy</a>
+
+		<a href="https://freefilesync.org/terms.php" rel="nofollow" style="flex-grow:1;">Terms of Use</a>
+
+		<a href="https://freefilesync.org/company.php" rel="nofollow" style="flex-grow:1;">Company Details</a>
+
+		<a href="https://fto.freefilesync.org/" target="_blank" rel="nofollow noopener" class="social-button responsive-hide" style="border-radius:5px;">
+			<img src="./Manual - FreeFileSync_files/FreeTemplateOffice.ico" width="24" height="24" title="FreeTemplateOffice" alt="FreeTemplateOffice">
+		</a>
+
+		<div style="flex-grow:1;">
+			Copyright © 2026 Zenju: <a href="https://freefilesync.org/manual.php?topic=all#" class="email-crypt" id="email1" onclick="const urlScraps = 'mailto40fre%65files%79n%63%2Eor%67';
+						 	 window.location.href = urlScraps.substr(0, 6) + String.fromCharCode(58) + this.dataset.name +
+													String.fromCharCode(37) + urlScraps.substr(6);
+							return false;" data-name="zenju" data-at="@" data-domain="freefilesync.org"><span id="jserror-email1" style="color: red; display: none;">Turn on JavaScript to see the email address</span></a><script>
+				document.getElementById('jserror-email1').style.display = 'none';
+
+				var email = document.getElementById('email1');
+
+				email.setAttribute('data-name', 'zenju');
+				email.setAttribute('data-at', String.fromCharCode(1 << 6));
+				email.setAttribute('data-domain', 'freefilesync.org');
+			</script>		</div>
+	</footer>
+
+
+<div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div><div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div><div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div><div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div><div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div><div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div><div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div><div style="position: fixed; z-index: 2147483647; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.06) 0px 1px 3px; backdrop-filter: blur(8px); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;"><div style="width: 20px; height: 20px; background-image: url(&quot;data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjIwMHB4IiBoZWlnaHQ9IjIwMHB4IiBzdHlsZT0ic2hhcGUtcmVuZGVyaW5nOmdlb21ldHJpY1ByZWNpc2lvbjsgdGV4dC1yZW5kZXJpbmc6Z2VvbWV0cmljUHJlY2lzaW9uOyBpbWFnZS1yZW5kZXJpbmc6b3B0aW1pemVRdWFsaXR5OyBmaWxsLXJ1bGU6ZXZlbm9kZDsgY2xpcC1ydWxlOmV2ZW5vZGQiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45NzUiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTQxLjUsMTMuNSBDIDE0NS40MSwxMy4yNjI4IDE0OS4wNzcsMTQuMDk2MSAxNTIuNSwxNiBDIDE2My4zMzMsMjYuODMzMyAxNzQuMTY3LDM3LjY2NjcgMTg1LDQ4LjUgQyAxODguNTEzLDU0LjQxMzQgMTg4LjE3OSw2MC4wODAxIDE4NCw2NS41IEMgMTczLjgzMyw3NS42NjY3IDE2My42NjcsODUuODMzMyAxNTMuNSw5NiBDIDE0OC4wNywxMDAuMTA1IDE0Mi40MDMsMTAwLjQzOSAxMzYuNSw5NyBDIDEyNiw4Ni41IDExNS41LDc2IDEwNSw2NS41IEMgMTAwLjgyMSw2MC4wODAxIDEwMC40ODcsNTQuNDEzNCAxMDQsNDguNSBDIDExNC44MzMsMzcuNjY2NyAxMjUuNjY3LDI2LjgzMzMgMTM2LjUsMTYgQyAxMzguMzE1LDE1LjI0MzIgMTM5Ljk4MSwxNC40MDk4IDE0MS41LDEzLjUgWiBNIDE0Mi41LDIyLjUgQyAxNDMuODczLDIyLjM0MzMgMTQ1LjIwNywyMi41MSAxNDYuNSwyMyBDIDE1Mi44NjYsMjkuMDMxIDE1OC44NjYsMzUuMzY0MyAxNjQuNSw0MiBDIDE2My41MzEsNDUuMDc0OCAxNjEuNTMxLDQ2LjA3NDggMTU4LjUsNDUgQyAxNTIuNjY3LDM5LjE2NjcgMTQ2LjgzMywzMy4zMzMzIDE0MSwyNy41IEMgMTQwLjM4NywyNS41MDQ4IDE0MC44ODcsMjMuODM4MSAxNDIuNSwyMi41IFogTSAxNjYuNSw0Ny41IEMgMTY3Ljg3Myw0Ny4zNDMzIDE2OS4yMDcsNDcuNTEgMTcwLjUsNDggQyAxNzMuMzMzLDUwLjgzMzMgMTc2LjE2Nyw1My42NjY3IDE3OSw1Ni41IEMgMTc5LjMzOSw2MC40ODc0IDE3Ny41MDYsNjEuOTg3NCAxNzMuNSw2MSBDIDE3MC4xMyw1Ny45NjUgMTY3LjEzLDU0LjYzMTcgMTY0LjUsNTEgQyAxNjUuMzA1LDQ5Ljg4NzMgMTY1Ljk3Miw0OC43MjA2IDE2Ni41LDQ3LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODQiIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMjEuNSwxNi41IEMgNDAuMTY5NiwxNi4zMzM0IDU4LjgzNjMsMTYuNTAwMSA3Ny41LDE3IEMgODIuMzUwOCwxOC44NjkxIDg1LjE4NDIsMjIuMzY5MSA4NiwyNy41IEMgODYuNjY2Nyw0NC4xNjY3IDg2LjY2NjcsNjAuODMzMyA4Niw3Ny41IEMgODUuNDkxOCw4Mi4wMTE5IDgzLjMyNTEsODUuNTExOSA3OS41LDg4IEMgNjAuNTY1Myw4OS42Mjg0IDQxLjU2NTMsODkuOTYxNyAyMi41LDg5IEMgMTYuOTM4NSw4Ny43MzQ4IDEzLjc3MTgsODQuMjM0OCAxMyw3OC41IEMgMTIuMzMzMyw2MS41IDEyLjMzMzMsNDQuNSAxMywyNy41IEMgMTMuODEzOCwyMi4xOTU2IDE2LjY0NzEsMTguNTI4OSAyMS41LDE2LjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45OCIgZmlsbD0iIzRiODJlZSIgZD0iTSAyMC41LDExMy41IEMgMzkuODM2MiwxMTMuMzMzIDU5LjE2OTUsMTEzLjUgNzguNSwxMTQgQyA4Mi45NDM5LDExNi4xMTEgODUuNDQzOSwxMTkuNjExIDg2LDEyNC41IEMgODYuNjY2NywxNDEuMTY3IDg2LjY2NjcsMTU3LjgzMyA4NiwxNzQuNSBDIDg0LjgzMzMsMTgxIDgxLDE4NC44MzMgNzQuNSwxODYgQyA1Ny44MzMzLDE4Ni42NjcgNDEuMTY2NywxODYuNjY3IDI0LjUsMTg2IEMgMTgsMTg0LjgzMyAxNC4xNjY3LDE4MSAxMywxNzQuNSBDIDEyLjMzMzMsMTU3LjgzMyAxMi4zMzMzLDE0MS4xNjcgMTMsMTI0LjUgQyAxMy43NjM5LDExOS41ODIgMTYuMjYzOSwxMTUuOTE2IDIwLjUsMTEzLjUgWiIvPjwvZz4KPGc+PHBhdGggc3R5bGU9Im9wYWNpdHk6MC45ODciIGZpbGw9IiM0YjgzZWUiIGQ9Ik0gMTIwLjUsMTEzLjUgQyAxMzkuODM2LDExMy4zMzMgMTU5LjE3LDExMy41IDE3OC41LDExNCBDIDE4Mi4wNTgsMTE1Ljg5MiAxODQuNTU4LDExOC43MjUgMTg2LDEyMi41IEMgMTg2LjY2NywxNDAuNSAxODYuNjY3LDE1OC41IDE4NiwxNzYuNSBDIDE4My45NiwxODEuODc2IDE4MC4xMjcsMTg1LjA0MyAxNzQuNSwxODYgQyAxNTcuODMzLDE4Ni42NjcgMTQxLjE2NywxODYuNjY3IDEyNC41LDE4NiBDIDEyMC41MDksMTg1LjU4OCAxMTcuMzQyLDE4My43NTQgMTE1LDE4MC41IEMgMTEzLjM1OCwxNjAuNTkgMTEzLjAyNSwxNDAuNTkgMTE0LDEyMC41IEMgMTE1LjY5NCwxMTcuNjQyIDExNy44NjEsMTE1LjMwOSAxMjAuNSwxMTMuNSBaIi8+PC9nPgo8L3N2Zz4K&quot;); background-size: contain; background-repeat: no-repeat; background-position: center center; filter: drop-shadow(rgba(0, 0, 0, 0.1) 0px 1px 2px);"></div><button title="Hide until refresh" style="position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: 0.2s;"><span style="font-family: tableconvert-icon, Arial, sans-serif; font-size: 8px; color: white; font-style: normal; -webkit-font-smoothing: antialiased;"></span></button></div></div></body><div id="aiFabShadowRoot" data-fab-type="react" style="opacity: 1;"><template shadowrootmode="open"><div id="fab-react-root"><div class="fab-root" data-theme="light"><div class="acrobat-button-container " style="bottom: 36px;"><div class="acrobat-button " role="button" aria-label="Get summaries and key insights using AI Assistant"><button class="close-btn  "><svg class="close-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><mask id="mask0_8552_7892" maskUnits="userSpaceOnUse" x="0" y="0" width="14" height="14" style="mask-type: alpha;"><path d="M7.82482 7.00034L10.6374 4.18778C10.7893 4.03592 10.7893 3.78969 10.6374 3.63783L10.3625 3.36292C10.2106 3.21106 9.96446 3.21106 9.81255 3.36292L6.99995 6.17548L4.18734 3.36292C4.03543 3.21106 3.78933 3.21106 3.63743 3.36292L3.36247 3.63783C3.21056 3.78969 3.21056 4.03592 3.36247 4.18778L6.17507 7.00034L3.36247 9.81295C3.21056 9.96481 3.21056 10.2111 3.36247 10.3629L3.63743 10.6378C3.78933 10.7897 4.03543 10.7897 4.18734 10.6378L6.99995 7.82526L9.81255 10.6378C9.96446 10.7897 10.2106 10.7897 10.3625 10.6378L10.6374 10.3629C10.7893 10.2111 10.7893 9.96481 10.6374 9.81295L7.82482 7.00034Z" fill="#222222"></path></mask><g mask="url(#mask0_8552_7892)"><rect width="14" height="14"></rect></g></svg><svg class="burger-icon" width="21" height="17" viewBox="0 0 21 17" fill="none" xmlns="http://www.w3.org/2000/svg"><mask id="mask0_12188_28876" maskUnits="userSpaceOnUse" x="3" y="3" width="15" height="14" style="mask-type: alpha;"><path d="M15.1285 12.8008H6.37852C6.08867 12.8008 5.85352 13.0359 5.85352 13.3258C5.85352 13.6156 6.08867 13.8508 6.37852 13.8508H15.1285C15.4184 13.8508 15.6535 13.6156 15.6535 13.3258C15.6535 13.0359 15.4184 12.8008 15.1285 12.8008Z" fill="#292929"></path><path d="M6.37852 6.85078H15.1285C15.4184 6.85078 15.6535 6.61562 15.6535 6.32578C15.6535 6.03594 15.4184 5.80078 15.1285 5.80078H6.37852C6.08867 5.80078 5.85352 6.03594 5.85352 6.32578C5.85352 6.61562 6.08867 6.85078 6.37852 6.85078Z" fill="#292929"></path><path d="M15.1285 9.30078H6.37852C6.08867 9.30078 5.85352 9.53594 5.85352 9.82578C5.85352 10.1156 6.08867 10.3508 6.37852 10.3508H15.1285C15.4184 10.3508 15.6535 10.1156 15.6535 9.82578C15.6535 9.53594 15.4184 9.30078 15.1285 9.30078Z" fill="#292929"></path></mask><g mask="url(#mask0_12188_28876)"><rect x="3.75391" y="3" width="14" height="14" fill="#464646"></rect></g></svg></button><div class="icon-container" role="button" tabindex="0" aria-label="Open AI Assistant"><svg id="ImportedIcons" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" class="fab-svg-icon"><path d="m6.21661,16.39534c-1.35034,2.23499-2.67933,3.64758-3.45616,3.64758-.12795.00539-.25276-.04056-.34667-.12762-.14818-.12483-.21629-.32065-.17758-.5105.14764-.80079,1.68628-1.95576,3.98041-3.00946Zm6.49075-3.19656c-.57993.12528-1.1792.27056-1.78689.43544-.4366.11893-.87951.24862-1.32255.38729.23541-.4949.4515-.98554.6398-1.452.24831-.6159.48156-1.232.69564-1.83456.18831.30354.38304.59839.58195.88207.39375.56092.81787,1.09736,1.19205,1.58176Zm-2.99822-10.63684c.08814-.18001.26644-.29855.46653-.31016.51149,0,.62276.63358.62276,1.1638-.06787,1.25011-.29293,2.48669-.66988,3.68055-.85816-2.33642-.73831-3.97319-.41942-4.53419h.00001Zm9.60883,12.20974c-.13359.4402-.56725.71808-1.023.6555-.15594-.00061-.3112-.02054-.46224-.05933-1.07834-.28263-2.07953-.80363-2.92976-1.5246.71719-.11267,1.44198-.17001,2.16797-.17149.48402-.00813.96771.03017,1.44442.11438.43447.09244.92449.33873.80261.98554Zm1.45515-1.0537c-1.01837-.83309-2.33117-1.21735-3.63802-1.06487-.98482.00983-1.96732.09739-2.93836.26187-.62354-.62512-1.19003-1.30467-1.69272-2.03054-.38314-.54455-.73672-1.10931-1.05923-1.69182.54287-1.57384.85986-3.2167.94151-4.87953,0-1.49369-.57564-3.09087-2.19132-3.09087-.56296.01952-1.07528.33036-1.35261.82066-.68906,1.2165-.41298,3.72002.68705,6.26756-.38306,1.17041-.80046,2.31007-1.31196,3.57265-.43687,1.08123-.93191,2.13803-1.48293,3.16579-1.64775.68213-5.15115,2.33642-5.48494,4.16456-.10306.53569.0783,1.08658.47942,1.45629.39145.35044.90217.53779,1.42737.5236,2.10998,0,4.21366-3.003,5.63044-5.58789.80461-.2816,1.62641-.53671,2.44391-.759.8967-.24407,1.76345-.44427,2.58082-.594,1.39014,1.39224,3.25004,2.21523,5.21531,2.30773,1.36751,0,1.87887-.60942,2.06516-1.122.20733-.5893.08589-1.24438-.3189-1.72019Z" fill="var(--iconRed, #d31510)" fill-rule="evenodd"></path></svg></div></div><div class="draggable-handle "><svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.60039 13.0699C5.26313 13.0699 5.80039 12.5327 5.80039 11.8699C5.80039 11.2072 5.26313 10.6699 4.60039 10.6699C3.93765 10.6699 3.40039 11.2072 3.40039 11.8699C3.40039 12.5327 3.93765 13.0699 4.60039 13.0699Z" fill="#292929"></path><path d="M4.60039 8.27109C5.26313 8.27109 5.80039 7.73384 5.80039 7.07109C5.80039 6.40835 5.26313 5.87109 4.60039 5.87109C3.93765 5.87109 3.40039 6.40835 3.40039 7.07109C3.40039 7.73384 3.93765 8.27109 4.60039 8.27109Z" fill="#292929"></path><path d="M4.60039 3.47031C5.26313 3.47031 5.80039 2.93305 5.80039 2.27031C5.80039 1.60757 5.26313 1.07031 4.60039 1.07031C3.93765 1.07031 3.40039 1.60757 3.40039 2.27031C3.40039 2.93305 3.93765 3.47031 4.60039 3.47031Z" fill="#292929"></path><path d="M9.4002 13.0699C10.0629 13.0699 10.6002 12.5327 10.6002 11.8699C10.6002 11.2072 10.0629 10.6699 9.4002 10.6699C8.73745 10.6699 8.2002 11.2072 8.2002 11.8699C8.2002 12.5327 8.73745 13.0699 9.4002 13.0699Z" fill="#292929"></path><path d="M9.4002 8.27109C10.0629 8.27109 10.6002 7.73384 10.6002 7.07109C10.6002 6.40835 10.0629 5.87109 9.4002 5.87109C8.73745 5.87109 8.2002 6.40835 8.2002 7.07109C8.2002 7.73384 8.73745 8.27109 9.4002 8.27109Z" fill="#292929"></path><path d="M9.4002 3.47031C10.0629 3.47031 10.6002 2.93305 10.6002 2.27031C10.6002 1.60757 10.0629 1.07031 9.4002 1.07031C8.73745 1.07031 8.2002 1.60757 8.2002 2.27031C8.2002 2.93305 8.73745 3.47031 9.4002 3.47031Z" fill="#292929"></path></svg></div></div></div></div><style>
+    .acrobat-button-container {
+        position: fixed;
+        right: 0;
+        bottom: 36px;
+        z-index: 2147483646;
+        visibility: visible !important;
+        pointer-events: all;
+        opacity: 1;
+        display: flex;
+        align-items: center;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    @media print {
+        .acrobat-button-container {
+            display: none !important;
+        }
+    }
+
+    .acrobat-button {
+        position: relative;
+        background: white;
+        display: flex;
+        align-items: center;
+        pointer-events: all;
+        touch-action: none;
+        box-shadow: 0px 2px 8px 0px #00000029;
+        height: 34px;
+        width: 34px;
+        border: 1px solid transparent;
+        background-clip: padding-box, border-box;
+        background-origin: border-box;
+        background-image: linear-gradient(white, white),
+                        linear-gradient(95.85deg, #D73220 0%, #D92361 33%, #7155FA 100%);
+        border-radius: 18px;
+        justify-content: right;
+        margin-right: var(--fab-margin-right, 28px);
+        overflow: hidden;
+    }
+
+    .acrobat-button-container-transparent {
+        opacity: 0.4 !important;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    .acrobat-button-container-transparent:hover,
+    .acrobat-button-container-transparent:focus,
+    .acrobat-button-container-transparent:active {
+        opacity: 1;
+    }
+
+    .acrobat-button > svg {
+        flex-shrink: 0;
+        margin: 4px 5px 5px 5px;
+        width: 22px;
+        height: 22px;
+        pointer-events: none;
+        fill: #b40000;
+    }
+    .acrobat-button:has(.close-btn.open),
+    .expand-acrobat-button {
+        width: 64px;
+    }
+
+    .disabled {
+        background: #B1B1B1;
+    }
+
+    .close-btn {
+        position: relative;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close-btn svg {
+        fill: #464646;
+    }
+
+    .close-btn.showCloseButton {
+        opacity: 1;
+        display: flex;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 2px;
+    }
+
+    .fab-view-settings-dialog {
+        display: none;
+        position: absolute;
+        bottom: 40px;
+        z-index: 1;
+    }
+
+    .close-btn:hover {
+        background: #E6E6E6;
+        border-radius: 50%; /* Keep original circular hover */
+        cursor: pointer;
+    }
+
+    .fab-view-settings-dialog.showDialog {
+        display: block;
+    }
+    .close-btn .burger-icon {
+        display: inline;
+        margin-bottom: 2px;
+    }
+    .close-btn .close-icon {
+        display: none;
+    }
+    .close-btn.open .burger-icon {
+        display: none;
+    }
+    .close-btn.open .close-icon {
+        display: inline;
+    }
+    /* Icon container styles - replaces iframe */
+    .icon-container {
+        width: 33px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        pointer-events: all;
+        flex-shrink: 0;
+        background: transparent;
+        border: none;
+    }
+
+    .icon-container:active {
+        cursor: grabbing;
+    }
+
+    .fab-svg-icon {
+        width: 22px;
+        height: 22px;
+        padding: 5px 5px 5px 6px;
+        pointer-events: none;
+        fill: #b40000;
+    }
+
+    .draggable-handle {
+        display: none;
+        position: absolute;
+        right: var(--drag-handle-right, 12px);
+        cursor: grab;
+    }
+    .draggable-handle-visible {
+        display: flex;
+    }
+
+    /* Font face declarations - for proper font loading in Shadow DOM */
+    @font-face {
+        font-family: 'adobe-clean';
+        font-weight: 400;
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Regular.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'adobe-clean';
+        font-weight: 700;
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Bold.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'AdobeClean-Regular';
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Regular.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'AdobeClean-Bold';
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Bold.otf') format('opentype');
+    }
+    body {
+        font-family: 'AdobeClean-Regular', adobe-clean, "Adobe Clean", sans-serif;
+    }
+
+    .dialog-container {
+        width: 166px;
+        background-color: #ffffff;
+        border-radius: 4px;
+        border: 1px solid #B1B1B1;
+        box-shadow: 0px 1px 4px 0px #00000026;
+        z-index: 1000;
+        padding: 4px;
+        position: relative;
+        margin: 4px 0px;
+    }
+
+    .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .menu .menu_item {
+        cursor: pointer;
+        font-family: 'AdobeClean-Regular', adobe-clean, "Adobe Clean", sans-serif;
+        align-content: center;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 18.2px;
+        text-align: left;
+        color: #222222;
+        padding: 0px 12px;
+        height: 32px;
+        width: 140px;
+    }
+
+    .menu .menu_item:hover {
+        background-color: #eaeaea;
+    }
+
+    .preferences {
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 18.2px;
+        text-align: left;
+        color: #464646;
+    }
+
+    .divider {
+        border-top: 1px solid #E6E6E6;
+    }
+
+    /* React-specific wrappers - minimal */
+    .fab-root {
+        font-family: 'adobe-clean', Adobe Clean, sans-serif;
+        /* FAB is UI chrome, not page content — exclude from host page select-all/copy */
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    button.close-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        z-index: 10; /* Ensure clickable above all other elements */
+        pointer-events: auto;
+    }
+
+    /* FAB Action Pills - From Figma Design */
+    .fab-pills-container {
+        position: absolute;
+        bottom: 42px; /* FAB height (34px) + gap (8px) = 42px */
+        right: var(--fab-margin-right, 28px);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-end;
+        width: 142px;
+        z-index: 1;
+    }
+
+    .fab-pills-container.pills-below {
+        bottom: auto;
+        top: 42px; /* Same gap when positioned below */
+    }
+
+    /* Nudge variant (challenger) — all pills take dynamic width instead of fixed 142px */
+    .fab-pills-container.nudge-variant .fab-pill-button {
+        width: auto;
+    }
+
+    .fab-pills-container.nudge-variant .fab-pill-label {
+        white-space: nowrap;
+    }
+
+    /* Extend hover area using ::after pseudo-element - doesn't affect visual layout */
+    .fab-pills-container::after {
+        content: '';
+        position: absolute;
+        top: 100%; /* Start right after the pills content */
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: transparent;
+        pointer-events: auto;
+    }
+
+    .fab-pills-container.pills-below::after {
+        top: auto;
+        bottom: 100%; /* Start right before the pills when positioned below */
+    }
+
+    /* FTE Header - First Time Experience (56px with close button) */
+    .fab-fte-header {
+        position: relative;
+        width: 142px;
+        min-height: 56px;
+        background: #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.04), 0px 0px 2px 0px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+    }
+
+    .fab-fte-background {
+        position: absolute;
+        inset: 0;
+        background: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/images/fab-header-background-light.svg') no-repeat center;
+        background-size: cover;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .fab-fte-close {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        z-index: 2;
+        color: #222222;
+        padding: 0;
+    }
+
+    .fab-fte-close:hover {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 12px;
+    }
+
+    .fab-fte-close svg {
+        width: 8px;
+        height: 8px;
+    }
+
+    .fab-fte-text {
+        position: relative;
+        width: 102px;
+        font-family: 'AdobeClean-Bold', adobe-clean, sans-serif;
+        font-weight: 400; /* Use Bold font file directly, not synthetic bold */
+        font-size: 12px;
+        line-height: 16px;
+        color: #222222; /* Figma spec color */
+        z-index: 1;
+        white-space: normal;
+        word-wrap: break-word;
+        margin-left: 16px;
+        margin-right: auto;
+        box-sizing: border-box;
+        -webkit-font-smoothing: subpixel-antialiased; /* Better font rendering */
+        -moz-osx-font-smoothing: auto;
+    }
+
+    /* Hover Header - Normal state (24px without close button) */
+    .fab-hover-header {
+        position: relative;
+        width: 142px;
+        min-height: 24px;
+        background: #FFFFFF; /* White background to show the colorful SVG and text */
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.04), 0px 0px 2px 0px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .fab-hover-background {
+        position: absolute;
+        inset: 0;
+        background: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/images/fab-header-background-light.svg') no-repeat center;
+        background-size: cover;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .fab-hover-text {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'AdobeClean-Bold', adobe-clean, sans-serif;
+        font-weight: 400; /* Use Bold font file directly, not synthetic bold */
+        font-size: 12px;
+        line-height: 15px;
+        color: #222222; /* Figma spec color */
+        z-index: 1;
+        white-space: normal;
+        padding: 4px 9px;
+        box-sizing: border-box;
+        -webkit-font-smoothing: subpixel-antialiased; /* Better font rendering */
+        -moz-osx-font-smoothing: auto;
+    }
+
+    /* Individual Pill Buttons */
+    .fab-pill-button {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0;
+        width: 142px;
+        min-height: 24px; /* Min height, allows growth with content */
+        background: #FFFFFF;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.04), 0px 0px 2px 0px rgba(0, 0, 0, 0.12);
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.2s ease;
+        overflow: visible;
+    }
+
+   .fab-pill-contextual-ring-wrapper {
+        position: relative;
+        display: inline-block;
+        padding: 1px;
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .fab-pill-contextual-ring-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 300px;
+        height: 300px;
+        z-index: -1;
+        background: conic-gradient(from 180deg at 50% 50%,
+            #7155FA 0deg,
+            #7155FA 54deg,
+            #D92361 108deg,
+            #D73220 180deg,
+            #FFFFFF 180deg,
+            #FFFFFF 360deg);
+        animation: fab-contextual-pill-ring-rotate 3s linear infinite;
+    }
+
+    @keyframes fab-contextual-pill-ring-rotate {
+        0% { transform: translate(-50%, -50%) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .fab-pill-button:hover {
+        background: #D5D5D5;
+    }
+
+    .fab-pill-button:hover .fab-pill-label,
+    .fab-pill-button:hover .fab-pill-icon {
+        color: #000000; /* Hover state color from Figma Alias/content/neutral/hover */
+    }
+
+    .fab-pill-button:active {
+        background: #F4F4F4;
+    }
+
+    .fab-pill-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 7px 4px 10px; /* Exact Figma specs: top right bottom left */
+        flex-shrink: 0;
+        box-sizing: border-box;
+    }
+
+    .fab-pill-icon img {
+        width: 16px;
+        height: 16px;
+        display: block;
+        flex-shrink: 0;
+        /* SVG icons with currentColor fill will inherit color from parent */
+        filter: brightness(0) saturate(100%) invert(13%) sepia(0%) saturate(0%) hue-rotate(196deg) brightness(97%) contrast(97%); /* #222222 */
+    }
+
+    .fab-pill-button:hover .fab-pill-icon img {
+        filter: brightness(0) saturate(100%); /* #000000 on hover */
+    }
+
+    .fab-pill-label {
+        display: flex;
+        align-items: center;
+        font-family: 'AdobeClean-Bold', adobe-clean, sans-serif;
+        font-weight: 400; /* Use Bold font file directly, not synthetic bold */
+        font-size: 12px;
+        line-height: 15px; /* 1.252 * 12px = 15.024px */
+        color: #222222; /* Default text color from Figma Alias/content/neutral/default */
+        padding: 4px 9px 5px 0; /* Reduced right padding to prevent wrapping */
+        text-align: left;
+        white-space: normal; /* Allow text wrapping for multi-line content */
+        box-sizing: border-box;
+        flex: 1;
+        overflow: visible;
+        -webkit-font-smoothing: subpixel-antialiased; /* Better font rendering */
+        -moz-osx-font-smoothing: auto;
+    }
+
+    /* Dark theme — driven by detectPageTheme() in page-theme-utils.js (gated by isSidePanelDarkModeEnabled) */
+    .fab-root[data-theme="dark"] .acrobat-button {
+        background: #1d1d1d;
+        /* The shorthand above resets clip/origin, which the gradient border layer depends on */
+        background-clip: padding-box, border-box;
+        background-origin: border-box;
+        background-image: linear-gradient(#1d1d1d, #1d1d1d),
+                        linear-gradient(95.85deg, #D73220 0%, #D92361 33%, #7155FA 100%);
+    }
+    .fab-root[data-theme="dark"] .burger-icon rect,
+    .fab-root[data-theme="dark"] .close-icon rect,
+    .fab-root[data-theme="dark"] .draggable-handle path {
+        fill: #d1d1d1;
+    }
+    .fab-root[data-theme="dark"] .close-btn:hover {
+        background: #3a3a3a;
+    }
+    .fab-root[data-theme="dark"] .disabled {
+        background: #555555;
+    }
+
+    .fab-root[data-theme="dark"] .dialog-container {
+        background-color: #323232;
+        border-color: #4a4a4a;
+    }
+    .fab-root[data-theme="dark"] .menu .menu_item {
+        color: #ebebeb;
+    }
+    .fab-root[data-theme="dark"] .menu .menu_item:hover {
+        background-color: #3a3a3a;
+    }
+    .fab-root[data-theme="dark"] .preferences {
+        color: #adadad;
+    }
+    .fab-root[data-theme="dark"] .divider {
+        border-top-color: #4a4a4a;
+    }
+
+    .fab-root[data-theme="dark"] .fab-pill-button {
+        background: #1d1d1d;
+    }
+    /* Contextual pill ring: the non-gradient half is white in light mode; use a subtle grey outline in dark */
+    .fab-root[data-theme="dark"] .fab-pill-contextual-ring-wrapper::before {
+        background: conic-gradient(from 180deg at 50% 50%,
+            #7155FA 0deg,
+            #7155FA 54deg,
+            #D92361 108deg,
+            #D73220 180deg,
+            #2c2c2c 180deg,
+            #2c2c2c 360deg);
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:hover {
+        background: #2c2c2c;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:active {
+        background: #111111;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-label {
+        color: #ebebeb;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:hover .fab-pill-label,
+    .fab-root[data-theme="dark"] .fab-pill-button:hover .fab-pill-icon {
+        color: #ffffff;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-icon img {
+        filter: brightness(0) saturate(100%) invert(92%);
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:hover .fab-pill-icon img {
+        filter: brightness(0) saturate(100%) invert(100%);
+    }
+
+    .fab-root[data-theme="dark"] .fab-fte-header,
+    .fab-root[data-theme="dark"] .fab-hover-header {
+        background: #1d1d1d;
+    }
+    .fab-root[data-theme="dark"] .fab-fte-background,
+    .fab-root[data-theme="dark"] .fab-hover-background {
+        background-image: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/images/fab-header-background-dark.svg');
+    }
+    .fab-root[data-theme="dark"] .fab-fte-text,
+    .fab-root[data-theme="dark"] .fab-hover-text,
+    .fab-root[data-theme="dark"] .fab-fte-close {
+        color: #ebebeb;
+    }
+</style></template></div></html>
