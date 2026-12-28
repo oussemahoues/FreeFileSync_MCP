@@ -37,6 +37,15 @@ class ScanTests(Workspace):
     def compare(self, eng=None, **kw):
         return compare_folders((eng or self.engine()).cfg, str(self.src), str(self.dst), **kw)
 
+    def need_separate_names(self, first, second):
+        """Skip where the disk stores both names as one, as macOS does for "straße" and "strasse"."""
+        probe = self.other/first
+        probe.touch()
+        merged = (self.other/second).exists()
+        probe.unlink()
+        if merged:
+            self.skipTest(f"this file system treats {first!r} and {second!r} as the same name")
+
     def test_excluded_junction_is_skipped_and_not_entered(self):
         (self.other/"secret.md").write_text("x")
         make_junction(self.src/"node_modules", self.other)
@@ -52,6 +61,7 @@ class ScanTests(Workspace):
         self.assertEqual(self.compare(exclude_dir_names=["build"])["counts"]["left_only"], 1)
 
     def test_names_windows_keeps_apart_do_not_collide(self):
+        self.need_separate_names("straße.md", "strasse.md")
         for name in ("straße.md", "strasse.md"):
             (self.src/name).write_text(name)
         (self.dst/"strasse.md").write_text("strasse.md")
@@ -63,6 +73,7 @@ class ScanTests(Workspace):
         self.assertEqual([(r["path"], r["classification"]) for r in rows], [("straße.md", "missing_content")])
 
     def test_exclusion_does_not_reach_a_different_name(self):
+        self.need_separate_names("Straße", "strasse")
         for name in ("Straße", "strasse"):
             (self.src/name).mkdir()
             (self.src/name/"a.md").write_text("x")
