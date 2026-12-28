@@ -7,10 +7,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .comparison import _names, _meta, _side, MAX_GROUP_PATHS
-from .core import Settings, SafetyError, bounded_int, checked_path, digest, overlap, snapshot, within
+from .core import (MAX_OFFSET, Settings, SafetyError, bounded_int, checked_path, digest, name_key,
+                   overlap, snapshot)
 
 MAX_FOLDERS = 16
-MAX_OFFSET = 200000
 FAMILY_CLASSES = ("identical_all", "identical_subset", "conflicting_content", "only_one")
 MERGE_CLASSES = ("missing_content", "already_in_base", "needs_conflict_review")
 HEXDIGEST = re.compile(r"[a-f0-9]{64}")
@@ -68,8 +68,7 @@ class Family:
             if not isinstance(raw, str) or not 1 <= len(raw) <= 2048:
                 raise SafetyError("Folder paths must be nonempty strings of at most 2048 characters.")
             root = checked_path(raw)
-            if not any(within(root, allowed) for allowed in settings.comparison_roots):
-                raise SafetyError(f"Path outside configured comparison allowlist: {root}")
+            settings.require_allowed(root, "comparison_roots")
             if overlap(root, settings.data_dir):
                 raise SafetyError("Comparison overlaps protected server state.")
             if any(overlap(root, previous) for previous in self.roots):
@@ -79,7 +78,7 @@ class Family:
         self.options = {"extensions":sorted(self.ext) if self.ext else None,
                         "include_attachments":include_attachments,"exclude_dir_names":sorted(excluded),
                         "compare_method":"sha256"}
-        budget = {"entries":settings.max_entries,"bytes":settings.max_hash_bytes}
+        budget = settings.scan_budget()
         deadline = time.monotonic() + settings.scan_timeout
 
         def identity(root):
@@ -292,8 +291,8 @@ def analyze_merge_candidates(settings, folders, base_folder, extensions=None, in
     folded=defaultdict(set)
     for inventory in family.inventory:
         for rel,kind in inventory.items():
-            types[rel.casefold()].add(kind)
-            folded[rel.casefold()].add(rel)
+            types[name_key(rel)].add(kind)
+            folded[name_key(rel)].add(rel)
     counts=dict.fromkeys(MERGE_CLASSES,0)
     novel=set()
     for rel,entries in sorted(family.paths.items()):
@@ -305,7 +304,7 @@ def analyze_merge_candidates(settings, folders, base_folder, extensions=None, in
             if sha==base_sha:
                 continue
             reasons=[]
-            exact=rel.casefold()
+            exact=name_key(rel)
             if current is not None:
                 reasons.append("base_same_path_changed")
             if len(source_variants)>1:
@@ -316,11 +315,11 @@ def analyze_merge_candidates(settings, folders, base_folder, extensions=None, in
                 reasons.append("file_directory_conflict")
             parts=rel.split("/")
             for n in range(1,len(parts)):
-                if "file" in types["/".join(parts[:n]).casefold()]:
+                if "file" in types[name_key("/".join(parts[:n]))]:
                     reasons.append("ancestor_is_file")
                     break
             # Directory spelling mismatches (e.g. Foo/a.md vs foo/b.md) are also collisions.
-            if any(len(folded.get("/".join(parts[:n]).casefold(),()))>1 for n in range(1,len(parts))):
+            if any(len(folded.get(name_key("/".join(parts[:n])),()))>1 for n in range(1,len(parts))):
                 if "case_only_path" not in reasons:
                     reasons.append("case_only_path")
             present=base_hashes.get(sha,[])

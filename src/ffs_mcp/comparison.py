@@ -6,7 +6,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from .core import Settings, SafetyError, bounded_int, checked_path, digest, overlap, snapshot, utc, within
+from .core import Settings, SafetyError, bounded_int, checked_path, digest, overlap, snapshot, utc
 
 CLASSES = ("identical", "changed", "left_only", "right_only")
 MAX_GROUP_PATHS = 10
@@ -22,7 +22,9 @@ def _names(values: list[str] | None, *, extensions: bool) -> frozenset[str]:
             c in value for c in "/\\%|\x00\r\n"
         ) or value in (".", "..") or (extensions and not re.fullmatch(r"\.[A-Za-z0-9_-]+", value)):
             raise SafetyError("Use literal dot extensions (e.g. .md) and exact directory basenames.")
-    return frozenset(v.casefold() for v in values)
+    # Extensions are ASCII. Directory names must not be case-folded: that would merge names
+    # that Windows keeps apart, and exclude the wrong directory without notice.
+    return frozenset(v.lower() for v in values)
 
 
 def _side(files: list[dict]) -> dict:
@@ -62,8 +64,7 @@ def compare_folders(
     excluded = _names(exclude_dir_names, extensions=False)
     roots = (checked_path(left), checked_path(right))
     for root in roots:
-        if not any(within(root, permitted) for permitted in settings.comparison_roots):
-            raise SafetyError(f"Path outside configured comparison allowlist: {root}")
+        settings.require_allowed(root, "comparison_roots")
         if overlap(root, settings.data_dir):
             raise SafetyError("Comparison overlaps protected server state.")
     if overlap(*roots):
@@ -72,7 +73,7 @@ def compare_folders(
     def matches(rel: str) -> bool:
         return not allowed_ext or Path(rel).suffix.casefold() in allowed_ext
 
-    budget = {"entries": settings.max_entries, "bytes": settings.max_hash_bytes}
+    budget = settings.scan_budget()
     deadline = time.monotonic() + settings.scan_timeout
     coverage = {side: dict(visited_entries=0, filtered_files=0, excluded_dirs=0, ignored_ffs_db=0)
                 for side in ("left", "right")}

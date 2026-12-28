@@ -4,6 +4,8 @@ A local, Python-based MCP server built on the **standalone FastMCP 3.4.17** fram
 
 **Release:** 0.3.0 (integration prototype). Real synchronization is disabled by default.
 
+**Unreleased, after 0.3.0:** a timeout now stops FreeFileSync's whole process tree; schedules can be cancelled during a run and recover from interruptions and database errors; `execution_enabled: false` applies without a restart; missing folders no longer stop the server; `allow-folder` adds a comparison folder from the terminal. **Unknown setting names are now rejected**, so run `check-config` after upgrading.
+
 Version 0.3.0 adds seven read-only tools: bounded multi-copy comparison, duplicate inventory, explainable ranking, merge-candidate evidence, health, version and capability diagnostics. No native engine launch or state mutation is involved.
 
 Version 0.2.0 adds stateless read-only folder comparison, separate comparison allowlists and lazy state initialization. See the [workflow audit](docs/workflow-gaps.md) for implemented and remaining capabilities.
@@ -35,7 +37,7 @@ Patch 0.1.2 compares path and open-handle metadata separately across a read, cor
 | `get_sync_preview` | Pages through a saved preview and approval status. |
 | `list_sync_results` | Lists previous runs. |
 | `list_sync_schedules` | Lists schedules and their current state. |
-| `cancel_sync_schedule` | Cancels future scheduled runs; does not terminate a running engine. |
+| `cancel_sync_schedule` | Cancels future scheduled runs, also while one is running; does not terminate a running engine. |
 
 ## Install
 
@@ -120,7 +122,7 @@ Some MCP clients use a different configuration format; the underlying command an
 
 5. Call `execute_sync` with the approved preview ID. Approval is single-use, expires (10 minutes by default), and becomes invalid if the fingerprint of either folder changes. Run first against disposable data and verify the actual output and versioning recovery. Retrieve the result using `get_sync_result` and optional `read_sync_log`.
 
-**No native engine dry-run API:** FreeFileSync documents GUI comparison and batch execution, but not a machine-readable non-destructive plan endpoint. The MCP preview hashes ordinary files and produces a **conservative independent estimate**. It counts any differing same-name file as a possible overwrite, including cases the actual update rule may skip. Different filesystem timestamp resolutions, FreeFileSync conflict handling, global settings, and engine rules can affect actual results. It is not a guarantee of the operations performed. For exact native comparison, use the companion GUI file.
+**No native engine dry-run API:** FreeFileSync documents GUI comparison and batch execution, but not a machine-readable non-destructive plan endpoint. The MCP preview hashes ordinary files and produces a **conservative independent estimate**. It counts any differing same-name file as a possible overwrite, including cases the actual update rule may skip. Files with identical content whose times differ by at most 2 seconds are not counted, matching FreeFileSync's default `FileTimeTolerance`. Different filesystem timestamp resolutions, FreeFileSync conflict handling, global settings, and engine rules can affect actual results. It is not a guarantee of the operations performed. For exact native comparison, use the companion GUI file.
 
 ## Compare folders without synchronization
 
@@ -136,7 +138,17 @@ Comparison-only settings (use existing operator-selected directories, not a volu
 }
 ```
 
-Existing configs automatically use the union of source and destination roots when `comparison_roots` is omitted. If specified, that list is the entire comparison allowlist; an empty list disables comparison. It never grants synchronization permissions. Both sync root lists can be omitted for comparison-only use. Startup and empty inventory reads do not create state.
+Existing configs automatically use the union of source and destination roots when `comparison_roots` is omitted. If specified, that list is the entire comparison allowlist; an empty list disables comparison. It never grants synchronization permissions.
+
+To allow one more folder, run this in your own terminal. It shows the resulting list and asks you to type a confirmation phrase; there is deliberately no MCP tool for it. Restart the MCP server afterwards.
+
+```powershell
+ffs-mcp --config C:\path\to\settings.json allow-folder "D:\OldVault" --compare-only
+```
+
+If `comparison_roots` did not exist, the command first copies your source and destination folders into it, because the setting replaces that default. Error messages for refused folders contain the exact command.
+
+Both sync root lists can be omitted for comparison-only use. Startup and empty inventory reads do not create state.
 
 Example tool arguments (replace paths):
 
@@ -154,7 +166,7 @@ Example tool arguments (replace paths):
 ```
 
 - Exact relative paths use case-sensitive matching. SHA-256—not timestamps—determines identical or changed content. Left/right-only counts include possible moves. Matching exclusive hashes in both trees are possible moves, not proven renames; duplicate candidates are marked ambiguous.
-- `extensions` is an optional 1–32 element literal dot-suffix list (case-insensitive). Without it, all regular files are selected. `include_attachments` includes all other regular files in a separate `other_files` group when a filter is present; it does not infer attachment links. `exclude_dir_names` is an optional list of up to 32 exact case-insensitive directory basenames. No implicit vault exclusions.
+- `extensions` is an optional 1–32 element literal dot-suffix list (case-insensitive). Without it, all regular files are selected. `include_attachments` includes all other regular files in a separate `other_files` group when a filter is present; it does not infer attachment links. `exclude_dir_names` is an optional list of up to 32 exact case-insensitive directory basenames; an excluded junction or link is skipped without being entered. No implicit vault exclusions.
 - The result reports full counts per group, total files/bytes/latest UTC modification on both sides, coverage and bounded detail rows. Identical rows appear only with `include_identical=true`. Possible-move detail shows up to 10 paths per side and a truncation flag.
 - For another page, keep the original arguments, set `offset` to `next_offset`, and pass the returned `fingerprint` as `expected_fingerprint`. Pages rehash both folders, so limit expensive scans; a changed fingerprint rejects pagination. No saved snapshot or approval ID.
 - Comparison rejects identical/nested pairs, links/reparse points, detected nested mounts, selected hardlinks, special files, case-fold collisions, active FreeFileSync lock/temp artifacts, and exceeded limits. Regular `.ffs_db` files are ignored and counted; excluded directory contents are not scanned. The scan is not transactional, and filesystem reads can update OS access times. Hold folders quiescent and report inaccessible or excluded material as a coverage gap.
@@ -195,7 +207,7 @@ All per-call scans share configured entry, byte and time limits across the whole
 - `check_health()` rechecks configured root accessibility nonrecursively, the state location (absence is valid), basic SQLite headers if present, and native executable metadata/format hints. It never opens a database connection, tests write access, or starts a process. Status `ok` and static execution preflight are not proof of database integrity, native compatibility, approval or worker liveness.
 - `get_ffs_version()` reads the configured Windows executable's PE version resource or the matching macOS app bundle's Info.plist. Linux/generic binaries and missing metadata return `unknown`, missing executable returns `not_configured` or `unavailable`. No CLI probes, program launches or executable discovery. Metadata is not authenticity verification. Use the app's About dialog when version metadata is unknown.
 
-Diagnostics operate on loaded settings; an invalid configuration that prevents startup must first be corrected by the operator using `check-config`. Compatibility remains unverified until operator-controlled tests against the installed engine are performed. For native documentation see [command line](https://freefilesync.org/manual.php?topic=command-line) and [scripting](https://freefilesync.org/manual.php?topic=scripting).
+Diagnostics operate on loaded settings; an invalid configuration that prevents startup must first be corrected by the operator using `check-config`. A missing folder, unplugged drive or moved executable does not prevent startup: it is reported as `unavailable`, and `check-config` then exits with code 2. The volume holding `data_dir` must be present. Compatibility remains unverified until operator-controlled tests against the installed engine are performed. For native documentation see [command line](https://freefilesync.org/manual.php?topic=command-line) and [scripting](https://freefilesync.org/manual.php?topic=scripting).
 
 ## Scheduling
 
@@ -219,7 +231,7 @@ ffs-mcp --config /absolute/path/settings.json approve-schedule SCHEDULE_ID
 ffs-mcp --config /absolute/path/settings.json worker --poll-seconds 30
 ```
 
-The first execution becomes due after the interval. Every occurrence performs a fresh estimated preview; a change estimate outside any approved cap pauses the schedule. A warning, error, cancellation, timeout, invalid configuration, missing/contradictory JSON result, or failed launch also pauses it. Run results remain in SQLite. Re-create and explicitly approve a replacement schedule after resolving the problem. A schedule left in `running` after an interrupted worker is not automatically retried.
+The first execution becomes due after the interval. Every occurrence performs a fresh estimated preview; a change estimate outside any approved cap pauses the schedule. A warning, error, cancellation, timeout, invalid configuration, missing/contradictory JSON result, or failed launch also pauses it. Run results remain in SQLite. Re-create and explicitly approve a replacement schedule after resolving the problem. A schedule left in `running` by an interrupted worker is paused the next time a worker polls; it is never retried automatically. Cancelling during a run is recorded at once and applied when the run ends.
 
 To survive restarts, arrange for the worker process to launch under the same OS user (e.g. Windows Task Scheduler at logon, a user-level service on Linux, or a LaunchAgent on macOS). The worker may require access to the user's graphical environment and mounted destination. Alternatively invoke `worker --once` periodically with an OS scheduler; each call handles at most one due job. The scheduler uses elapsed-minute intervals, not cron expressions or wall-clock calendars. It does not install operating-system schedules itself. The server does not bypass interactive FreeFileSync dialogs or OS credentials.
 
@@ -233,9 +245,9 @@ To survive restarts, arrange for the worker process to launch under the same OS 
 | `destination_roots` | Operator-approved directory allowlist for destinations. |
 | `existing_job_dirs` | Optional non-recursive read-only discovery directories for existing .ffs_batch files. |
 | `ffs_executable` | Trusted absolute path to the installed executable; no tool can modify it or supply extra CLI flags. |
-| `execution_enabled` | Explicit operator opt-in; defaults false. |
+| `execution_enabled` | Explicit operator opt-in; defaults false. Re-read before every run: `false`, or an unreadable settings file, blocks new runs at once in a running server or worker, but does not stop a run in progress. Turning it on, and every other setting, needs a restart. |
 | `max_entries`, `max_hash_bytes`, `scan_timeout` | Preview resource limits; fail closed if exceeded. Hashing can be expensive on large folders. |
-| `run_timeout` | Maximum process runtime in seconds; timeout does not prove the sync was rolled back or that a delegated process stopped. |
+| `run_timeout` | Maximum process runtime in seconds; on timeout FreeFileSync and all processes it started are stopped. This does not roll back a partial sync, and can leave `sync.ffs_lock` or `.ffs_tmp` files, which block new previews until you have checked and deleted them. |
 | `approval_ttl_seconds` | Lifetime of a one-time preview approval, counted from preview creation. |
 
 The server rejects nested or identical folder pairs, unsupported path expressions, symlinks/junctions/reparse points, nested filesystem mounts detected by device ID, hardlinks, special files, case-only name differences, file/directory type conflicts, and FreeFileSync internal artifacts. Empty-source mirrors against nonempty targets are blocked. The server validates job bytes before execution. A SQLite gate serializes server/worker mutation and execution on the same state database. It launches the configured executable with an argument vector, not a shell. Logs are restricted to recorded paths within controlled log directories.
@@ -257,6 +269,8 @@ The server rejects nested or identical folder pairs, unsupported path expression
 ```text
 src/ffs_mcp/
   core.py       configuration, SQLite, XML generator, filesystem estimator, execution, scheduling
+  process.py    process-tree launch and timeout
+  access.py     operator-only comparison allowlist change
   server.py     FastMCP tools and validation
   cli.py        CLI server, operator approval, scheduler worker
   __main__.py   python -m ffs_mcp
@@ -273,7 +287,7 @@ After installation:
 python -m unittest discover -s tests -v
 ```
 
-The suite tests XML generation, approval enforcement and consumption, drift detection, config tampering, path safety, scheduling caps, log handling, status mapping, timeout, external job inspection, a mock local process, and an actual MCP stdio handshake/list/call/error/reconnect. It does **not** execute the real FreeFileSync app; the disposable-folder installation test above is required.
+The suite tests XML generation, approval enforcement and consumption, drift detection, process-tree timeouts, cancellation and interruption, config tampering, path safety, scheduling caps, log handling, status mapping, timeout, external job inspection, a mock local process, and an actual MCP stdio handshake/list/call/error/reconnect. It does **not** execute the real FreeFileSync app; the disposable-folder installation test above is required.
 
 ## Reference
 

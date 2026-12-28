@@ -64,7 +64,7 @@ class CompareTests(unittest.TestCase):
                     for p in self.root.rglob("*")}
         before = tree()
         with patch("ffs_mcp.core.sqlite3.connect", side_effect=AssertionError("database used")), \
-             patch("ffs_mcp.core.subprocess.run", side_effect=AssertionError("native command run")):
+             patch("ffs_mcp.core.run_tree", side_effect=AssertionError("native command run")):
             result = self.compare(extensions=[".MD"], exclude_dir_names=[".obsidian"], include_attachments=True)
         self.assertEqual(before, tree())
         self.assertFalse(self.state.parent.exists())

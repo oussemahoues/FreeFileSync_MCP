@@ -67,5 +67,12 @@ class SkillContractTests(unittest.TestCase):
                        "The scan is not a transactional filesystem lock"):
             self.assertIn(marker,framework)
 
+    def test_refused_folder_procedure_stops_and_asks(self):
+        body=(SKILL/"SKILL.md").read_text(encoding="utf-8")
+        section=body.split("### OP09",1)[1].split("\n### ",1)[0].split("\n## ",1)[0]
+        for marker in ("Stop","allow-folder","--compare-only","settings_path","Ask before using another method",
+                       "Never run"):
+            self.assertIn(marker,section)
+
 if __name__=="__main__":
     unittest.main()

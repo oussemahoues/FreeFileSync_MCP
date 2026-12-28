@@ -3,10 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import sys
 import time
 from pathlib import Path
 
+from .access import apply_grant, plan_grant
 from .core import Engine, Settings, SafetyError, HEX_ID, valid_id, PLAN_WARNING
 
 
@@ -19,7 +21,11 @@ def confirm(label: str, ident: str) -> None:
         raise SafetyError("Approval requires an interactive operator terminal.")
     phrase=f"APPROVE {ident}"
     print(f"To authorize {label}, type exactly: {phrase}",file=sys.stderr)
-    if input("> ") != phrase:
+    try:
+        answer=input("> ")
+    except EOFError:  # On Windows the null device also counts as a terminal.
+        answer=""
+    if answer != phrase:
         raise SafetyError("Approval not granted.")
 
 
@@ -29,6 +35,10 @@ def main(argv: list[str] | None=None) -> int:
     sub=parser.add_subparsers(dest="command",required=True)
     sub.add_parser("serve",help="Run FastMCP stdio server.")
     sub.add_parser("check-config",help="Validate local settings and allowed directories.")
+    p=sub.add_parser("allow-folder",help="Allow read-only comparison of one more folder.")
+    p.add_argument("path")
+    p.add_argument("--compare-only",action="store_true",required=True,
+                   help="Required: states that this grants comparison, never synchronization.")
     for name in ("review-preview","approve-preview"):
         p=sub.add_parser(name); p.add_argument("preview_id")
     for name in ("review-schedule","approve-schedule"):
@@ -41,17 +51,34 @@ def main(argv: list[str] | None=None) -> int:
         parser.error("Supply --config or FFS_MCP_CONFIG.")
     try:
         engine=Engine(Settings.load(args.config))
+        if engine.cfg.unavailable:
+            print("Warning: configured but unavailable: "+"; ".join(map(str,engine.cfg.unavailable)),file=sys.stderr)
         if args.command=="serve":
             from .server import build_server
             build_server(engine).run(transport="stdio",show_banner=False)
         elif args.command=="check-config":
-            show({"status":"ok","execution_enabled":engine.cfg.execution_enabled,
+            show({"status":"degraded" if engine.cfg.unavailable else "ok",
+                  "settings_path":str(engine.cfg.config_path),
+                  "unavailable":[str(x) for x in engine.cfg.unavailable],"execution_enabled":engine.cfg.execution_enabled,
                   "data_dir":str(engine.cfg.data_dir),
                   "source_roots":[str(x) for x in engine.cfg.source_roots],
                   "destination_roots":[str(x) for x in engine.cfg.destination_roots],
                   "existing_job_dirs":[str(x) for x in engine.cfg.existing_job_dirs],
                   "comparison_roots":[str(x) for x in engine.cfg.comparison_roots],
                   "executable":str(engine.cfg.executable) if engine.cfg.executable else None})
+            return 2 if engine.cfg.unavailable else 0
+        elif args.command=="allow-folder":
+            grant=plan_grant(engine.cfg,args.path)
+            if grant is None:
+                show({"status":"already_allowed","path":args.path,"settings_path":str(engine.cfg.config_path)})
+                return 0
+            show({"settings_path":str(engine.cfg.config_path),"setting":"comparison_roots",
+                  "add":str(grant.path),"comparison_roots":grant.comparison_roots,
+                  "existing_sync_folders_copied":grant.copied_defaults,
+                  "effect":"Read-only comparison of this folder and everything below it. No synchronization rights."})
+            confirm("read-only comparison of this folder",str(grant.path))
+            apply_grant(engine.cfg,grant)
+            show({"status":"allowed","path":str(grant.path),"next_step":"Restart the MCP server."})
         elif args.command in {"review-preview","approve-preview"}:
             ident=valid_id(args.preview_id,HEX_ID)
             p=engine.store.get("preview",ident)
@@ -76,7 +103,8 @@ def main(argv: list[str] | None=None) -> int:
                     output=engine.work_once()
                     if output:
                         print(json.dumps(output,ensure_ascii=True),file=sys.stderr,flush=True)
-                except SafetyError as exc:
+                except (SafetyError,sqlite3.Error) as exc:
+                    # A schedule left as running by a database error is paused by the next poll.
                     print(str(exc),file=sys.stderr,flush=True)
                 if args.once:
                     break
@@ -84,7 +112,7 @@ def main(argv: list[str] | None=None) -> int:
         return 0
     except KeyboardInterrupt:
         return 130
-    except (SafetyError,OSError,KeyError,ValueError) as exc:
+    except (SafetyError,OSError,KeyError,ValueError,sqlite3.Error) as exc:
         print(f"Error: {exc}",file=sys.stderr)
         return 2
 

@@ -1,6 +1,7 @@
 """Standalone FastMCP 3.x entry point; local stdio only."""
 from __future__ import annotations
 
+import sqlite3
 from typing import Annotated, Literal
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
@@ -8,14 +9,14 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import __version__
-from .core import Engine, SafetyError
+from .core import MAX_OFFSET, Engine, SafetyError
 from .comparison import compare_folders as compare
 from .family import (compare_multiple_folders as compare_family, find_duplicate_files as duplicates,
                      rank_folder_copies as rank, analyze_merge_candidates as merge_candidates, MAX_FOLDERS)
 from .diagnostics import check_health as health, get_ffs_version as ffs_version, get_capabilities as capabilities
 
 Limit = Annotated[int, Field(ge=1, le=100)]
-Offset = Annotated[int, Field(ge=0, le=200000)]
+Offset = Annotated[int, Field(ge=0, le=MAX_OFFSET)]
 JobId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")]
 ObjectId = Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
 PathInput = Annotated[str, Field(min_length=1, max_length=2048)]
@@ -43,8 +44,12 @@ def build_server(engine: Engine) -> FastMCP:
             return fn(*args)
         except SafetyError as exc:
             raise ToolError(str(exc)) from None
-        except OSError:
-            raise ToolError("A local filesystem or process operation failed; inspect permissions and availability.") from None
+        except OSError as exc:
+            where = f" ({exc.filename})" if exc.filename else ""
+            raise ToolError(f"A local filesystem or process operation failed: {exc.strerror or type(exc).__name__}{where}. "
+                            "Inspect permissions and availability.") from None
+        except sqlite3.Error as exc:
+            raise ToolError(f"The server's state database failed: {exc}. Check recorded results before retrying.") from None
 
     @mcp.tool(annotations=READ)
     def compare_folders(left: PathInput, right: PathInput,
@@ -168,7 +173,7 @@ def build_server(engine: Engine) -> FastMCP:
 
     @mcp.tool(annotations=WRITE)
     def cancel_sync_schedule(schedule_id: ObjectId) -> dict:
-        """Cancel future executions for a schedule. Does not terminate an already running FreeFileSync process."""
+        """Cancel future executions for a schedule. If it is running now, the status stays running with cancel_requested_at set, and becomes cancelled when that run ends. Does not terminate an already running FreeFileSync process."""
         return call(engine.cancel_schedule, schedule_id)
 
     return mcp

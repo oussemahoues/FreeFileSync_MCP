@@ -208,6 +208,7 @@ def _state_status(settings):
 def check_health(settings: Settings):
     """Read-only static preflight: current roots, state location/headers, executable metadata."""
     scope={}
+    execution_enabled=settings.execution_block() is None
     for name in ("comparison_roots","source_roots","destination_roots","existing_job_dirs"):
         scope[name]=[_root_status(p) for p in getattr(settings,name)]
     def available(name):
@@ -220,7 +221,7 @@ def check_health(settings: Settings):
     expected_format={"Windows":"pe","Darwin":"mach_o","Linux":"elf"}.get(platform.system())
     format_hint=version["binary_format"]==expected_format if expected_format else False
     # This is a static prerequisite check only. No write probe, engine launch, or approval.
-    preflight=(settings.execution_enabled and sync_configured and available("source_roots")
+    preflight=(execution_enabled and sync_configured and available("source_roots")
                and available("destination_roots") and state["status"]!="invalid" and native_present
                and version["executable_access_hint"] is True and format_hint
                and version["product_name_matches_freefilesync"] is not False)
@@ -236,12 +237,13 @@ def check_health(settings: Settings):
         warnings.append("Configured executable is unavailable.")
     elif native_present and (not format_hint or version["product_name_matches_freefilesync"] is False):
         warnings.append("Configured executable metadata does not match expected native format or product.")
-    if settings.execution_enabled and not preflight:
+    if execution_enabled and not preflight:
         warnings.append("Static execution preflight did not pass.")
     return {"status":"degraded" if warnings else "ok","read_only":True,
             "server_version":__version__,"python_version":platform.python_version(),"platform":platform.system(),
             "comparison_ready":comparison_ready,"synchronization_configured":sync_configured,
-            "execution_enabled":settings.execution_enabled,"execution_preflight_ready":bool(preflight),
+            "settings_path":str(settings.config_path) if settings.config_path else None,
+            "execution_enabled":execution_enabled,"execution_preflight_ready":bool(preflight),
             "native_compatibility":"unverified","roots":scope,"state":state,"executable":version,
             "warnings":warnings,"note":"Static checks only: root accessibility is nonrecursive; state check is header-only, not DB integrity; no write access, native behavior, worker status or synchronization approval is verified."}
 
@@ -255,7 +257,7 @@ def get_capabilities(settings: Settings):
             "limits":{"max_entries":settings.max_entries,"max_hash_bytes":settings.max_hash_bytes,
                       "scan_timeout_seconds":settings.scan_timeout,"max_detail_rows":100},
             "synchronization":{"configured":bool(settings.source_roots and settings.destination_roots),
-                "execution_enabled":settings.execution_enabled,"operator_approval_required":True,
+                "execution_enabled":settings.execution_block() is None,"operator_approval_required":True,
                 "modes":["update","mirror"],"two_way":False,"native_remote_protocols":False,
                 "actual_merge":False,"rollback":False},
             "native":{"executable_configured":bool(settings.executable),"version_probe":"passive metadata only",

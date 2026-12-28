@@ -36,7 +36,6 @@ class EngineTests(unittest.TestCase):
     def mock_engine(self, exit_code=0, result="success", bad_json=False, log=True):
         def run(args, **kwargs):
             self.assertEqual(args[0],str(self.exe))
-            self.assertFalse(kwargs["shell"])
             xml=ET.parse(args[1])
             self.assertEqual(xml.findtext("Synchronize/DeletionPolicy"),"Versioning")
             self.assertEqual(xml.findtext("Batch/ErrorDialog"),"Cancel")
@@ -79,7 +78,7 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(SafetyError):
             self.eng.execute(p)
         self.eng.approve_preview(p)
-        with patch("ffs_mcp.core.subprocess.run",side_effect=self.mock_engine()) as runner:
+        with patch("ffs_mcp.core.run_tree",side_effect=self.mock_engine()) as runner:
             r=self.eng.execute(p)
             self.assertEqual(r["status"],"success")
             self.assertEqual(runner.call_count,1)
@@ -140,7 +139,7 @@ class EngineTests(unittest.TestCase):
     def test_unverified_result_and_untrusted_log(self):
         self.create()
         ident=self.eng.preview("backup")["preview_id"]; self.eng.approve_preview(ident)
-        with patch("ffs_mcp.core.subprocess.run",side_effect=self.mock_engine(bad_json=True)):
+        with patch("ffs_mcp.core.run_tree",side_effect=self.mock_engine(bad_json=True)):
             result=self.eng.execute(ident)
         self.assertEqual(result["status"],"unverified")
         self.assertEqual(result["exit_code"],0)
@@ -151,10 +150,10 @@ class EngineTests(unittest.TestCase):
     def test_nonzero_status_and_timeout(self):
         self.create()
         p=self.eng.preview("backup")["preview_id"]; self.eng.approve_preview(p)
-        with patch("ffs_mcp.core.subprocess.run",side_effect=self.mock_engine(1,"warning")):
+        with patch("ffs_mcp.core.run_tree",side_effect=self.mock_engine(1,"warning")):
             self.assertEqual(self.eng.execute(p)["status"],"warning")
         p=self.eng.preview("backup")["preview_id"]; self.eng.approve_preview(p)
-        with patch("ffs_mcp.core.subprocess.run",side_effect=subprocess.TimeoutExpired("mock",1)):
+        with patch("ffs_mcp.core.run_tree",side_effect=subprocess.TimeoutExpired("mock",1)):
             self.assertEqual(self.eng.execute(p)["status"],"timeout")
 
     def test_expired_preview(self):
@@ -178,7 +177,7 @@ class EngineTests(unittest.TestCase):
         s=self.eng.approve_schedule(s["schedule_id"])
         s["next_due"]=time.time()-1
         self.eng.store.put("schedule",s["schedule_id"],s)
-        with patch("ffs_mcp.core.subprocess.run",side_effect=self.mock_engine()):
+        with patch("ffs_mcp.core.run_tree",side_effect=self.mock_engine()):
             s=self.eng.work_once()[0]
         self.assertEqual(s["status"],"active")
         self.assertTrue(s["last_run_id"])

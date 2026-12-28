@@ -43,7 +43,7 @@ These are the server's unprefixed tool names; host registration may namespace th
 | `read_sync_log` | `run_id, max_chars=12000, offset=0` | Read bounded text for recorded verified log; 100..20,000 characters. |
 | `schedule_sync` | `job_id, interval_minutes, max_creates=100, max_overwrites=0, max_deletes=0` | Write pending recurring policy; 5..43,200 minutes; nonnegative caps subject to configured limits. |
 | `list_sync_schedules` | `limit=50, offset=0` | Read pending/active/run/paused/cancelled schedule state. |
-| `cancel_sync_schedule` | `schedule_id` | Stop future starts, not an in-flight process. |
+| `cancel_sync_schedule` | `schedule_id` | Stop future starts, not an in-flight process. During a run: recorded as `cancel_requested_at`, applied when the run ends. |
 
 Managed job IDs use 1–64 ASCII letters, digits, underscores, hyphens, starting with an alphanumeric. The `external-` prefix is reserved. Preview, run and schedule IDs are 32 lowercase hexadecimal characters. Use returned identifiers, never fabricated examples as actual inputs.
 
@@ -81,6 +81,7 @@ Managed job IDs use 1–64 ASCII letters, digits, underscores, hyphens, starting
 | Schedule `pending_approval` | Review + local operator approval | Presenting schedule as already running |
 | Schedule `active` | Worker handles due estimates | Claiming active means worker running or successful |
 | Schedule `running` or `paused` | Inspect engine/state, resolve condition | Auto-retry unclear or failed run |
+| Schedule `running` with `cancel_requested_at` | Wait; it becomes `cancelled` when the run ends | Claiming it is already cancelled |
 | Schedule `cancelled` | No future starts | Claiming cancellation killed an active process |
 
 Status interpretation: only matching FreeFileSync JSON and corresponding exit code yields `success` (0), `warning` (1), `error` (2), or `cancelled` (3). Other or inconsistent outputs are `unverified`; `timeout` or `launch_error` are separate failure statuses. A `running` record may be stale if a process was interrupted. The automation worker pauses on non-success or estimate caps. Do not retry blindly.
@@ -104,6 +105,7 @@ Status interpretation: only matching FreeFileSync JSON and corresponding exit co
 | S3 expired, changed or reused preview | Reject execution and re-preview. |
 | S4 timeout after launch | Inspect persisted run and installed engine; no automatic retry. |
 | S5 approved scheduled run exceeds cap | Worker pauses; agent reports mismatch and asks operator for resolution. |
+| S10 folder refused | Stop, relay the settings file, setting and `allow-folder` command, and ask before using another method; never run the command. |
 | S6 external job | Inspect only; propose controlled recreation for supported mode. |
 | S7 tool unavailable | Explain missing local MCP registration; do not replace by shell copying or guess paths. |
 | S9 read-only vault comparison with zero jobs | Use `compare_folders`, report filtered counts and potential moves; no state writes. |

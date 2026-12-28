@@ -2,13 +2,18 @@
 from __future__ import annotations
 
 import contextlib
+import difflib
+import functools
 import hashlib
 import json
 import os
 import re
+import shlex
+import shutil
 import sqlite3
 import stat
 import subprocess
+import sys
 import tempfile
 import time
 import uuid
@@ -19,9 +24,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
+from .process import run_tree
+
 ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 HEX_ID = re.compile(r"^[a-f0-9]{32}$")
 RESERVED_SUFFIXES = (".ffs_db", ".ffs_lock", ".ffs_tmp")
+MAX_OFFSET = 200000
+# FreeFileSync's default FileTimeTolerance, needed for FAT's two-second time steps.
+TIME_TOLERANCE_NS = 2*10**9
 EXIT_MAP = {0: "success", 1: "warning", 2: "error", 3: "cancelled"}
 PLAN_WARNING = ("Independent, conservative filesystem estimate, NOT a native FreeFileSync "
                 "dry run. FreeFileSync may classify time/size differences differently; "
@@ -30,6 +40,14 @@ PLAN_WARNING = ("Independent, conservative filesystem estimate, NOT a native Fre
 
 class SafetyError(ValueError):
     """Rejected operation with a user-facing reason."""
+
+
+class UnavailablePath(SafetyError):
+    """A well-formed path that cannot be reached now, e.g. on an unplugged drive."""
+
+
+class BusyError(SafetyError):
+    """Another synchronization or state mutation holds the gate."""
 
 
 def utc(epoch: float | None = None) -> str:
@@ -48,6 +66,44 @@ def valid_id(value: str, pattern: re.Pattern = ID) -> str:
     if not isinstance(value, str) or not pattern.fullmatch(value):
         raise SafetyError("Invalid identifier.")
     return value
+
+
+def shell_quote(value: str) -> str:
+    """Quote for the terminal that operators use: PowerShell on Windows, a POSIX shell elsewhere."""
+    if os.name != "nt":
+        return shlex.quote(value)
+    # PowerShell also accepts typographic apostrophes as string delimiters.
+    return "'" + re.sub("(['\u2018\u2019\u201a\u201b])", r"\1\1", value) + "'"
+
+
+@functools.cache
+def _windows_upper() -> Callable[[str], str]:
+    import ctypes
+    from ctypes import wintypes
+    api = ctypes.WinDLL("kernel32", use_last_error=True).LCMapStringEx
+    api.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.LPCWSTR, ctypes.c_int, wintypes.LPWSTR,
+                    ctypes.c_int, wintypes.LPVOID, wintypes.LPVOID, wintypes.LPARAM]
+    api.restype = ctypes.c_int
+    def upper(value: str) -> str:
+        units = len(value.encode("utf-16-le", "surrogatepass"))//2
+        buffer = ctypes.create_unicode_buffer(units+1)
+        # Invariant locale and LCMAP_UPPERCASE: the file system's one-to-one casing rules.
+        if not api("", 0x200, value, units, buffer, units, None, None, 0):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return buffer.value
+    return upper
+
+
+def name_key(name: str) -> str:
+    """Key that is equal for names Windows treats as the same.
+
+    Unlike str.casefold(), this never expands a character: NTFS keeps "stra\u00dfe" and "strasse" apart.
+    """
+    if name.isascii():
+        return name.upper()
+    if os.name == "nt":
+        return _windows_upper()(name)
+    return "".join(u if len(u := c.upper()) == 1 else c for c in name)
 
 
 def is_link(st: os.stat_result) -> bool:
@@ -69,13 +125,14 @@ def checked_path(raw: str | Path, *, kind: str = "dir") -> Path:
             if is_link(part.lstat()):
                 raise SafetyError(f"Symbolic links and reparse points are not allowed: {part}")
         st = p.stat()
+        resolved = p.resolve(strict=True)
     except OSError as exc:
-        raise SafetyError(f"Path unavailable: {p}") from exc
+        raise UnavailablePath(f"Path unavailable: {p}") from exc
     if (kind == "dir" and not stat.S_ISDIR(st.st_mode)) or (
         kind == "file" and not stat.S_ISREG(st.st_mode)
     ):
         raise SafetyError(f"Expected {kind}: {p}")
-    return p.resolve(strict=True)
+    return resolved
 
 
 def checked_directory_location(raw: str | Path) -> Path:
@@ -114,6 +171,26 @@ def bounded_int(value: Any, name: str, lo: int, hi: int) -> int:
     return value
 
 
+SETTING_KEYS = ("data_dir", "source_roots", "destination_roots", "comparison_roots", "existing_job_dirs",
+                "ffs_executable", "execution_enabled", "max_entries", "max_hash_bytes", "scan_timeout",
+                "run_timeout", "approval_ttl_seconds")
+
+
+def parse_settings(raw: bytes) -> dict:
+    """Decode a settings file; Windows editors may add a UTF-8 byte order mark."""
+    d = json.loads(raw.decode("utf-8-sig"))
+    if not isinstance(d, dict):
+        raise SafetyError("The settings file must contain one JSON object.")
+    return d
+
+
+def operator_command(config_path: Path | None, *args: str) -> str:
+    """Command line for the operator's own terminal; the caller quotes args with shell_quote."""
+    program = "ffs-mcp" if shutil.which("ffs-mcp") else (
+        ("& " if os.name == "nt" else "") + shell_quote(sys.executable) + " -m ffs_mcp")
+    return " ".join([program, "--config", shell_quote(str(config_path)), *args])
+
+
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
@@ -128,18 +205,32 @@ class Settings:
     run_timeout: int = 3600
     approval_ttl: int = 600
     comparison_roots: tuple[Path, ...] = ()
+    config_path: Path | None = None
+    unavailable: tuple[Path, ...] = ()  # Configured paths that could not be reached at startup.
 
     @classmethod
     def load(cls, path: str | Path) -> "Settings":
         p = Path(path).expanduser().absolute()
-        with p.open(encoding="utf-8") as f:
-            d = json.load(f)
+        d = parse_settings(p.read_bytes())
+        for key in d:
+            if key not in SETTING_KEYS:
+                close = difflib.get_close_matches(key, SETTING_KEYS, 1)
+                raise SafetyError(f"Unknown setting {key!r} in {p}." + (f" Did you mean {close[0]!r}?" if close else ""))
+        unavailable: list[Path] = []
+        def configured(raw: str, kind: str = "dir") -> Path:
+            # An unreachable path is kept as written: requests below it are fully checked
+            # when they are made. Malformed or linked paths still stop startup.
+            try:
+                return checked_path(raw, kind=kind)
+            except UnavailablePath:
+                unavailable.append(Path(raw))
+                return Path(raw)
         data = checked_directory_location(d["data_dir"])
         def roots(key: str) -> tuple[Path, ...]:
             raw = d.get(key, [])
             if not isinstance(raw, list) or len(raw) > 32:
                 raise SafetyError(f"{key} must be a list of at most 32 paths.")
-            result = tuple(checked_path(x) for x in raw)
+            result = tuple(configured(x) for x in raw)
             for r in result:
                 if r == Path(r.anchor) or overlap(r, data):
                     raise SafetyError(f"{key} must not include a volume root or overlap state: {r}")
@@ -153,7 +244,7 @@ class Settings:
         enabled = d.get("execution_enabled", False)
         if type(enabled) is not bool:
             raise SafetyError("execution_enabled must be boolean.")
-        exe = checked_path(d["ffs_executable"], kind="file") if d.get("ffs_executable") else None
+        exe = configured(d["ffs_executable"], "file") if d.get("ffs_executable") else None
         if enabled and (not exe or not source or not destination):
             raise SafetyError("Execution requires a trusted FreeFileSync executable and synchronization roots.")
         return cls(data, source, destination, existing, exe, enabled,
@@ -162,13 +253,49 @@ class Settings:
                    bounded_int(d.get("scan_timeout", 180), "scan_timeout", 1, 3600),
                    bounded_int(d.get("run_timeout", 3600), "run_timeout", 1, 86400),
                    bounded_int(d.get("approval_ttl_seconds", 600), "approval_ttl_seconds", 60, 3600),
-                   comparison_roots=comparison)
+                   comparison_roots=comparison, config_path=p, unavailable=tuple(dict.fromkeys(unavailable)))
+
+    def require_allowed(self, path: Path, key: str) -> None:
+        """Reject a checked path outside the roots in setting `key`, and say how the operator can allow it."""
+        for root in getattr(self, key):
+            if root in self.unavailable:
+                # It may be reachable by now, and resolve differently (e.g. a mapped drive).
+                with contextlib.suppress(SafetyError):
+                    root = checked_path(root)
+            if within(path, root):
+                return
+        if key == "comparison_roots":
+            raise SafetyError(
+                f"Path outside configured comparison allowlist: {path}. The setting is \"comparison_roots\" in "
+                f"{self.config_path}. To allow read-only comparison, the operator runs this in their own terminal: "
+                f"{operator_command(self.config_path, 'allow-folder', shell_quote(str(path)), '--compare-only')} "
+                "and then restarts the MCP server.")
+        raise SafetyError(
+            f"Path outside configured allowlist: {path}. The setting is \"{key}\" in {self.config_path}. To allow "
+            "synchronization, the operator adds the folder to that list and then restarts the MCP server.")
+
+    def execution_block(self) -> str | None:
+        """Why execution is off now, or None. The switch is re-read, so turning it off needs no restart."""
+        if not self.execution_enabled or not self.executable:
+            reason = "Execution disabled. Enable it only after verifying generated batch in installed FreeFileSync"
+            return reason + ", then restart this process."
+        if self.config_path:
+            try:
+                enabled = parse_settings(self.config_path.read_bytes()).get("execution_enabled", False)
+            except (OSError, ValueError):
+                return f"Execution disabled: the settings file cannot be read: {self.config_path}"
+            if enabled is not True:
+                return f"Execution disabled by execution_enabled in {self.config_path}"
+        return None
+
+    def scan_budget(self) -> dict:
+        """Counters shared by all scans of one call, with the settings that explain them."""
+        return {"entries": self.max_entries, "bytes": self.max_hash_bytes, "settings": self}
 
     def pair(self, source: str, destination: str) -> tuple[Path, Path]:
         left, right = checked_path(source), checked_path(destination)
-        for path, roots in ((left, self.source_roots), (right, self.destination_roots)):
-            if not any(within(path, root) for root in roots):
-                raise SafetyError(f"Path outside configured allowlist: {path}")
+        for path, key in ((left, "source_roots"), (right, "destination_roots")):
+            self.require_allowed(path, key)
             if overlap(path, self.data_dir):
                 raise SafetyError("Synchronization tree overlaps protected server state.")
         if overlap(left, right):
@@ -227,7 +354,7 @@ class Store:
             try:
                 conn.execute("BEGIN IMMEDIATE")
             except sqlite3.OperationalError as exc:
-                raise SafetyError("A synchronization or state mutation is in progress; retry later.") from exc
+                raise BusyError("A synchronization or state mutation is in progress; retry later.") from exc
             yield
         finally:
             conn.close()
@@ -247,6 +374,21 @@ class Store:
                              (kind, ident, stable(body)))
             except sqlite3.IntegrityError as exc:
                 raise SafetyError(f"{kind} already exists: {ident}") from exc
+
+    def update(self, kind: str, ident: str, change: Callable[[dict], dict]) -> dict:
+        """Read, change and write one object in a single transaction.
+
+        Needed for schedules, because a cancellation is recorded without the gate.
+        """
+        self.initialize()
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT body FROM objects WHERE kind=? AND id=?", (kind, ident)).fetchone()
+            if not row:
+                raise SafetyError(f"Unknown {kind}: {ident}")
+            body = change(json.loads(row[0]))
+            conn.execute("UPDATE objects SET body=? WHERE kind=? AND id=?", (stable(body), kind, ident))
+            return body
 
     def list(self, kind: str, limit: int = 100, offset: int = 0) -> list[dict]:
         with self.read() as conn:
@@ -332,6 +474,24 @@ def _file_signature(st: os.stat_result) -> tuple[int, ...]:
             st.st_mtime_ns, st.st_ctime_ns)
 
 
+def _over_limit(message: str, budget: dict, setting: str, rel: str) -> SafetyError:
+    cfg = budget.get("settings")
+    if cfg:
+        message += f": {setting} is {getattr(cfg, setting)} in {cfg.config_path}"
+    return SafetyError(f"{message}. Stopped at: {rel or '.'}")
+
+
+@contextlib.contextmanager
+def _name_failures(operation: str, prefix: str) -> Iterator[dict]:
+    """Turn an operating-system error into a refusal that names the relative path being read."""
+    at = {"path": prefix}
+    try:
+        yield at
+    except OSError as exc:
+        raise SafetyError(f"{operation} cannot read {at['path'] or '.'}: {exc.strerror or type(exc).__name__}. "
+                          "Another program may have it open, or permission is missing.") from exc
+
+
 def snapshot(root: Path, budget: dict, deadline: float, *,
              file_filter: Callable[[str], bool] | None = None,
              excluded_dirs: frozenset[str] = frozenset(),
@@ -341,23 +501,42 @@ def snapshot(root: Path, budget: dict, deadline: float, *,
     operation = "Comparison" if coverage is not None else "Preview"
     result: dict[str, dict] = {}
     folded: set[str] = set()
+    excluded_keys = {name_key(name) for name in excluded_dirs}
     dev = root.stat().st_dev
     stack: list[tuple[Path, str]] = [(root, "")]
     while stack:
         directory, prefix = stack.pop()
         if time.monotonic() > deadline:
-            raise SafetyError(f"{operation} exceeded the scan time limit.")
-        with os.scandir(directory) as entries:
+            raise _over_limit(f"{operation} exceeded the scan time limit", budget, "scan_timeout", prefix)
+        with _name_failures(operation, prefix) as at, os.scandir(directory) as entries:
             for entry in entries:
+                rel = at["path"] = f"{prefix}/{entry.name}" if prefix else entry.name
                 if time.monotonic() > deadline:
-                    raise SafetyError(f"{operation} exceeded the scan time limit.")
-                rel = f"{prefix}/{entry.name}" if prefix else entry.name
-                if rel.casefold() in folded:
+                    raise _over_limit(f"{operation} exceeded the scan time limit", budget, "scan_timeout", rel)
+                budget["entries"] -= 1
+                if budget["entries"] < 0:
+                    raise _over_limit(f"{operation} exceeds the configured entry limit", budget, "max_entries", rel)
+                if coverage is not None:
+                    coverage["visited_entries"] += 1
+                # Exclusion comes before every other check, so that an excluded junction
+                # is neither rejected nor entered. A link's target type is not looked up.
+                if coverage is not None and name_key(entry.name) in excluded_keys and (
+                    entry.is_dir(follow_symlinks=False) or is_link(entry.stat(follow_symlinks=False))
+                ):
+                    if path_inventory is not None:
+                        path_inventory[rel] = "dir"
+                    coverage["excluded_dirs"] += 1
+                    continue
+                key = name_key(rel)
+                if key in folded:
                     raise SafetyError(f"Case-insensitive path collision: {rel}")
-                folded.add(rel.casefold())
+                folded.add(key)
                 internal = entry.name.lower().endswith(RESERVED_SUFFIXES)
                 if internal and not (coverage is not None and entry.name.lower().endswith(".ffs_db")):
-                    raise SafetyError(f"FreeFileSync internal artifact found; stop other sync jobs first: {rel}")
+                    raise SafetyError(
+                        f"FreeFileSync internal artifact found: {rel}. A synchronization is running, or one was "
+                        "interrupted and left this file. Only after confirming that no FreeFileSync is using "
+                        "this folder, on any computer, may the operator delete it.")
                 # DirEntry.stat() supplies zero st_dev, st_ino and st_nlink on Windows.
                 # Preserve its reparse-point screening, then use a real no-follow stat
                 # for device identity, hardlink count and the subsequent fstat check.
@@ -366,18 +545,10 @@ def snapshot(root: Path, budget: dict, deadline: float, *,
                 st = os.stat(entry.path, follow_symlinks=False)
                 if is_link(st) or st.st_dev != dev:
                     raise SafetyError(f"Link, reparse point or nested mount not allowed: {rel}")
-                budget["entries"] -= 1
-                if budget["entries"] < 0:
-                    raise SafetyError(f"{operation} exceeds the configured entry limit.")
-                if coverage is not None:
-                    coverage["visited_entries"] += 1
                 p = Path(entry.path)
                 if stat.S_ISDIR(st.st_mode):
                     if path_inventory is not None:
                         path_inventory[rel] = "dir"
-                    if coverage is not None and entry.name.casefold() in excluded_dirs:
-                        coverage["excluded_dirs"] += 1
-                        continue
                     if internal:
                         raise SafetyError(f"FreeFileSync internal artifact is not a regular file: {rel}")
                     result[rel] = {"type": "dir", "mtime": st.st_mtime_ns, "ino": st.st_ino}
@@ -396,7 +567,8 @@ def snapshot(root: Path, budget: dict, deadline: float, *,
                         raise SafetyError(f"Hardlinked file not allowed: {rel}")
                     budget["bytes"] -= st.st_size
                     if budget["bytes"] < 0:
-                        raise SafetyError(f"{operation} exceeds the configured content hashing budget.")
+                        raise _over_limit(f"{operation} exceeds the configured content hashing budget",
+                                          budget, "max_hash_bytes", rel)
                     h = hashlib.sha256()
                     with p.open("rb") as f:
                         opened = os.fstat(f.fileno())
@@ -411,7 +583,8 @@ def snapshot(root: Path, budget: dict, deadline: float, *,
                                 raise SafetyError(f"File grew during {operation.lower()}: {rel}")
                             h.update(chunk)
                             if time.monotonic() > deadline:
-                                raise SafetyError(f"{operation} exceeded the scan time limit.")
+                                raise _over_limit(f"{operation} exceeded the scan time limit",
+                                                  budget, "scan_timeout", rel)
                         end = os.fstat(f.fileno())
                         # Windows can give ctime different semantics for stat(path)
                         # and fstat(fd). Compare handle metadata to the initial handle
@@ -434,8 +607,8 @@ def snapshot(root: Path, budget: dict, deadline: float, *,
 
 
 def estimate(left: dict, right: dict, mode: str) -> list[dict]:
-    left_keys = {x.casefold(): x for x in left}
-    right_keys = {x.casefold(): x for x in right}
+    left_keys = {name_key(x): x for x in left}
+    right_keys = {name_key(x): x for x in right}
     for key in left_keys.keys() & right_keys.keys():
         if left_keys[key] != right_keys[key]:
             raise SafetyError(f"Case-only name difference: {left_keys[key]}")
@@ -449,7 +622,9 @@ def estimate(left: dict, right: dict, mode: str) -> list[dict]:
         elif b and not a and mode == "mirror":
             actions.append({"path": rel, "action": "delete", "type": b["type"], "bytes": b.get("size", 0)})
         elif a and b and a["type"] == "file":
-            if any(a[k] != b[k] for k in ("size", "mtime", "sha256")):
+            # Within the tolerance FreeFileSync considers files of equal size unchanged. Only do
+            # so when the content is equal too, which keeps the estimate conservative.
+            if a["sha256"] != b["sha256"] or abs(a["mtime"]-b["mtime"]) > TIME_TOLERANCE_NS:
                 # Conservative upper-bound: even differences FreeFileSync's update rules may skip.
                 actions.append({"path": rel, "action": "possible_overwrite", "type": "file",
                                 "bytes": a["size"], "source_newer": a["mtime"] > b["mtime"]})
@@ -496,11 +671,18 @@ class Engine:
             raise SafetyError("Managed batch configuration changed outside the MCP server; recreate it.")
         return batch, versions, logs
 
+    def _job_dirs(self) -> list[Path]:
+        """Configured job folders that can be reached now."""
+        result = []
+        for directory in self.cfg.existing_job_dirs:
+            with contextlib.suppress(UnavailablePath):
+                result.append(checked_path(directory))
+        return result
+
     def _existing(self, limit: int = 100, offset: int = 0) -> list[dict]:
         # Stable ID; external jobs are read-only and never run.
         result = []
-        for directory in self.cfg.existing_job_dirs:
-            checked_path(directory)
+        for directory in self._job_dirs():
             for entry in sorted(directory.glob("*.ffs_batch"), key=lambda p: p.name.casefold()):
                 try:
                     p = checked_path(entry, kind="file")
@@ -515,17 +697,19 @@ class Engine:
         return result[offset:offset+limit]
 
     def list_jobs(self, limit: int = 50, offset: int = 0) -> dict:
-        bounded_int(limit, "limit", 1, 100); bounded_int(offset, "offset", 0, 10000)
+        bounded_int(limit, "limit", 1, 100); bounded_int(offset, "offset", 0, MAX_OFFSET)
         managed = self.store.list("job", limit+1, offset)
+        external = self._existing(limit+1, offset)
+        reachable = self._job_dirs()
         return {"managed": [j | {"managed": True} for j in managed[:limit]],
-                "external_read_only": self._existing(limit, offset), "offset": offset,
-                "next_offset": offset+limit if len(managed)>limit or len(self._existing(limit,offset))==limit else None}
+                "external_read_only": external[:limit], "offset": offset,
+                "unavailable_job_dirs": [str(d) for d in self.cfg.existing_job_dirs if d not in reachable],
+                "next_offset": offset+limit if len(managed)>limit or len(external)>limit else None}
 
     def inspect(self, job_id: str) -> dict:
         valid_id(job_id)
         if job_id.startswith("external-"):
-            for directory in self.cfg.existing_job_dirs:
-                checked_path(directory)
+            for directory in self._job_dirs():
                 for entry in directory.glob("*.ffs_batch"):
                     try:
                         p = checked_path(entry, kind="file")
@@ -567,7 +751,7 @@ class Engine:
         j = self._job(job_id)
         batch, versions, logs = self._check_job(j)
         return j | {"managed": True, "batch_path": str(batch), "native_gui_preview_path": str(batch.with_suffix(".ffs_gui")), "versioning_dir": str(versions),
-                    "log_dir": str(logs), "execution_enabled": self.cfg.execution_enabled,
+                    "log_dir": str(logs), "execution_enabled": self.cfg.execution_block() is None,
                     "comparison": "TimeAndSize", "deletion_policy": "Versioning"}
 
     def create(self, job_id: str, source: str, destination: str, mode: str = "update") -> dict:
@@ -588,19 +772,34 @@ class Engine:
             j = {"job_id": job_id, "source": str(left), "destination": str(right),
                  "mode": mode, "created_at": utc(), "xml_format": 23}
             batch, versions, logs = self._paths(j)
-            if batch.exists() or batch.is_symlink() or batch.with_suffix(".ffs_gui").exists() or batch.with_suffix(".ffs_gui").is_symlink() or versions.exists() or logs.exists():
-                raise SafetyError("Job already exists or its state directory is occupied.")
-            versions.mkdir(mode=0o700); logs.mkdir(mode=0o700)
-            xml = batch_xml(j, versions, logs)
-            atomic_bytes(batch, xml)
-            atomic_bytes(batch.with_suffix(".ffs_gui"), gui_xml(xml))
-            self.store.put("job", job_id, j, new=True)
+            gui = batch.with_suffix(".ffs_gui")
+            occupied = [str(p) for p in (batch, gui, versions, logs) if p.exists() or p.is_symlink()]
+            if occupied:
+                try:
+                    self._job(job_id)
+                except SafetyError:
+                    raise SafetyError(f"No job named {job_id} is recorded, but files with that name remain: "
+                                      f"{'; '.join(occupied)}. The operator should check them and move or delete "
+                                      "them, or choose another job ID.") from None
+                raise SafetyError(f"Job already exists: {job_id}")
+            try:
+                versions.mkdir(mode=0o700); logs.mkdir(mode=0o700)
+                xml = batch_xml(j, versions, logs)
+                atomic_bytes(batch, xml)
+                atomic_bytes(gui, gui_xml(xml))
+                self.store.put("job", job_id, j, new=True)
+            except BaseException:
+                # None of these existed before, and rmdir only removes empty directories.
+                for remove in (batch.unlink, gui.unlink, versions.rmdir, logs.rmdir):
+                    with contextlib.suppress(OSError):
+                        remove()
+                raise
             return self.inspect(job_id)
 
     def _plan(self, job: dict, *, save: bool = True) -> dict:
         self._check_job(job)
         left_root, right_root = self.cfg.pair(job["source"], job["destination"])
-        budget = {"entries": self.cfg.max_entries, "bytes": self.cfg.max_hash_bytes}
+        budget = self.cfg.scan_budget()
         deadline = time.monotonic()+self.cfg.scan_timeout
         left = snapshot(left_root, budget, deadline)
         right = snapshot(right_root, budget, deadline)
@@ -627,7 +826,7 @@ class Engine:
             return plan_public(self._plan(self._job(job_id)))
 
     def get_preview(self, preview_id: str, limit: int = 100, offset: int = 0) -> dict:
-        bounded_int(limit,"limit",1,100); bounded_int(offset,"offset",0,200000)
+        bounded_int(limit,"limit",1,100); bounded_int(offset,"offset",0,MAX_OFFSET)
         p = self.store.get("preview", valid_id(preview_id, HEX_ID))
         return plan_public(p, limit, offset)
 
@@ -642,8 +841,9 @@ class Engine:
             return plan_public(p)
 
     def _require_execution(self) -> Path:
-        if not self.cfg.execution_enabled or not self.cfg.executable:
-            raise SafetyError("Execution disabled. Enable it only after verifying generated batch in installed FreeFileSync.")
+        reason = self.cfg.execution_block()
+        if reason:
+            raise SafetyError(reason)
         return checked_path(self.cfg.executable, kind="file")
 
     def execute(self, preview_id: str) -> dict:
@@ -670,8 +870,8 @@ class Engine:
         self.store.put("run", run_id, record, new=True)
         try:
             with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-                proc = subprocess.run([str(executable), str(batch)], shell=False, stdin=subprocess.DEVNULL,
-                                      stdout=out, stderr=err, timeout=self.cfg.run_timeout, check=False)
+                proc = run_tree([str(executable), str(batch)], stdin=subprocess.DEVNULL,
+                                stdout=out, stderr=err, timeout=self.cfg.run_timeout)
                 out.seek(0)
                 raw = out.read(65537)
             code = proc.returncode
@@ -700,9 +900,15 @@ class Engine:
                             pass
             if record["status"] == "unverified":
                 record["note"] = "Exit code or JSON result missing/inconsistent. Inspect FreeFileSync; do not assume success."
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
+            stopped = getattr(exc, "tree_stopped", False)
             record["status"] = "timeout"
-            record["note"] = "Launched process timed out; engine state may be partial. Inspect before any retry."
+            record["processes_stopped"] = stopped
+            record["note"] = ("Timed out after run_timeout. " + (
+                "FreeFileSync and the processes it started were stopped; the destination may be partly synchronized."
+                if stopped else "FreeFileSync may STILL BE RUNNING: its processes could not be confirmed stopped.") +
+                " Inspect before any retry; leftover .ffs_lock or .ffs_tmp files block new previews until the operator "
+                "has checked and removed them.")
         except OSError:
             record["status"] = "launch_error"
             record["note"] = "Could not launch configured FreeFileSync executable."
@@ -719,7 +925,7 @@ class Engine:
         return self.public_run(self.store.get("run", valid_id(run_id, HEX_ID)))
 
     def results(self, limit: int = 50, offset: int = 0) -> dict:
-        bounded_int(limit,"limit",1,100); bounded_int(offset,"offset",0,10000)
+        bounded_int(limit,"limit",1,100); bounded_int(offset,"offset",0,MAX_OFFSET)
         rows=self.store.list("run",limit+1,offset)
         return {"runs":[self.public_run(x) for x in rows[:limit]],
                 "next_offset":offset+limit if len(rows)>limit else None}
@@ -770,31 +976,54 @@ class Engine:
             job=self._job(s["job_id"]); self._check_job(job)
             if digest(job)!=s["job_digest"]:
                 raise SafetyError("Job changed.")
-            s["status"]="active"; s["next_due"]=time.time()+s["interval_minutes"]*60
-            s["approved_at"]=utc(); self.store.put("schedule",ident,s)
-            return s
+            def activate(current):
+                if current["status"]!="pending_approval":
+                    raise SafetyError("Schedule was cancelled during approval.")
+                return current|{"status":"active","next_due":time.time()+current["interval_minutes"]*60,
+                                "approved_at":utc()}
+            return self.store.update("schedule",ident,activate)
 
     def schedules(self, limit: int=50, offset: int=0) -> dict:
-        bounded_int(limit,"limit",1,100); bounded_int(offset,"offset",0,10000)
+        bounded_int(limit,"limit",1,100); bounded_int(offset,"offset",0,MAX_OFFSET)
         rows=self.store.list("schedule",limit+1,offset)
         return {"schedules":rows[:limit],"next_offset":offset+limit if len(rows)>limit else None}
 
     def cancel_schedule(self, ident: str) -> dict:
-        with self.store.gate():
-            s=self.store.get("schedule",valid_id(ident,HEX_ID))
-            s["status"]="cancelled"; s["next_due"]=None
-            self.store.put("schedule",ident,s)
-            return s
+        """Cancel now or, if this schedule is being run, record the request for the worker to apply."""
+        valid_id(ident,HEX_ID)
+        def cancel(current):
+            return current|{"status":"cancelled","next_due":None}
+        try:
+            with self.store.gate():
+                return self.store.update("schedule",ident,cancel)
+        except BusyError:
+            return self.store.update("schedule",ident,lambda current: (
+                current|{"cancel_requested_at":utc()} if current["status"]=="running" else cancel(current)))
+
+    def _finish_schedule(self, s: dict) -> dict:
+        """Store the outcome of a run, unless a cancellation arrived meanwhile."""
+        def finish(current):
+            requested=current.get("cancel_requested_at")
+            return s|({"status":"cancelled","next_due":None,"cancel_requested_at":requested} if requested else {})
+        return self.store.update("schedule",s["schedule_id"],finish)
 
     def work_once(self) -> list[dict]:
         """Run one due schedule; never retry an ambiguous/failed or interrupted execution."""
         with self.store.gate():
             all_rows=self.store.list("schedule",10000)
+            # This process holds the gate, so nothing is running: these were interrupted.
+            changed=[self._finish_schedule(s|{"status":"paused","next_due":None,"pause_reason":
+                "The worker was interrupted during a run, so its outcome is unknown. Inspect FreeFileSync and "
+                "the recorded results before requesting a replacement schedule."})
+                for s in all_rows if s["status"]=="running"]
             due=[s for s in all_rows if s["status"]=="active" and s["next_due"]<=time.time()]
             if not due:
-                return []
-            s=min(due,key=lambda x:x["next_due"]); ident=s["schedule_id"]
-            s["status"]="running"; self.store.put("schedule",ident,s)
+                return changed
+            ident=min(due,key=lambda x:x["next_due"])["schedule_id"]
+            s=self.store.update("schedule",ident,lambda current: (
+                current|{"status":"running"} if current["status"]=="active" else current))
+            if s["status"]!="running":  # Cancelled since the list was read.
+                return changed
             try:
                 self._require_execution()
                 job=self._job(s["job_id"])
@@ -804,6 +1033,8 @@ class Engine:
                 if any(plan["counts"][k]>v for k,v in s["limits"].items()):
                     raise SafetyError("Estimated changes exceed operator-approved schedule limits.")
                 plan["approval"]="schedule_authorized"; self.store.put("preview",plan["preview_id"],plan)
+                if self.store.get("schedule",ident).get("cancel_requested_at"):
+                    raise SafetyError("Cancelled before FreeFileSync was started.")
                 result=self._run(job, plan, ident)
                 s["last_run_id"]=result["run_id"]
                 if result["status"]!="success":
@@ -811,5 +1042,7 @@ class Engine:
                 s["status"]="active"; s["next_due"]=time.time()+s["interval_minutes"]*60
             except (SafetyError,OSError) as exc:
                 s["status"]="paused"; s["next_due"]=None; s["pause_reason"]=str(exc)[:500]
-            self.store.put("schedule",ident,s)
-            return [s]
+            except sqlite3.Error as exc:
+                s["status"]="paused"; s["next_due"]=None
+                s["pause_reason"]=f"State database error ({exc}); the outcome of this run may not be recorded."[:500]
+            return changed+[self._finish_schedule(s)]

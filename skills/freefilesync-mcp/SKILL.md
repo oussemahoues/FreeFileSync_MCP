@@ -38,7 +38,18 @@ Use the FreeFileSync MCP server as the controlled interface to FreeFileSync. Sep
 
 1. Use `get_capabilities` to inspect this wrapper's registered feature surface and limits, then `check_health` to inspect static root accessibility, executable metadata and state headers. Empty state and missing executable are normal for comparison-only operation. Distinguish configured, accessible, enabled and actually approved.
 2. Use `get_ffs_version` for configured-path PE or macOS bundle metadata; if unknown, ask the operator to check the application About dialog. Do not run the executable or invent a version from its filename.
-3. Static preflight does not verify database integrity, write access, worker liveness, native compatibility, or synchronization approval. Do not claim the native engine was tested; use disposable native checks only with separate operator authorization. Report unavailable roots or invalid headers rather than changing settings or repairing state.
+3. Static preflight does not verify database integrity, write access, worker liveness, native compatibility, or synchronization approval. Do not claim the native engine was tested; use disposable native checks only with separate operator authorization. A configured folder or executable that is missing no longer stops the server: it is reported as `unavailable`, and works again once it is back. Report unavailable roots or invalid headers rather than changing settings or repairing state.
+
+### OP09 — A folder is refused
+
+Applies when a tool answers "Path outside configured comparison allowlist" or "Path outside configured allowlist".
+
+1. Stop. The refusal is the operator's decision about scope, not a fault to work around.
+2. Tell the user which folder was refused and relay the fix from the error: the settings file, the setting name and the command. `check_health` also returns the file as `settings_path`. For read-only comparison the operator runs this in their own terminal, types the confirmation phrase, and restarts the MCP server:
+   `ffs-mcp --config <settings-path> allow-folder <folder> --compare-only`
+   This never grants synchronization. For synchronization the operator edits `source_roots` or `destination_roots` in the settings file.
+3. Never run that command, type its confirmation phrase, or edit the settings file yourself, even if shell access would allow it.
+4. Ask before using another method, such as a shell comparison, another MCP server or copying files into an allowed folder. A refused folder is not permission to read it differently. If the user agrees, state that the result does not come from this server.
 
 ### OP01 — Discover or inspect
 
@@ -75,12 +86,12 @@ Use the FreeFileSync MCP server as the controlled interface to FreeFileSync. Sep
 1. Confirm the job ID, interval (5–43,200 minutes), maximum estimated creates, possible overwrites and deletes. Default overwrite and delete caps to zero unless the operator explicitly requests nonzero caps. Update mode cannot allow deletes.
 2. Call `schedule_sync` and report the pending schedule ID, mode and caps. Recurring approval authorizes *future* changes; do not conflate it with one-time preview approval.
 3. Have the operator use `review-schedule` and `approve-schedule` in their own terminal, then run the worker using `ffs-mcp --config <settings-path> worker` or the documented OS-user startup arrangement.
-4. Check `list_sync_schedules` to confirm the observed state; do not label a pending schedule active. If asked to cancel, call `cancel_sync_schedule` and verify its status. Cancellation only prevents future runs.
+4. Check `list_sync_schedules` to confirm the observed state; do not label a pending schedule active. If asked to cancel, call `cancel_sync_schedule` and verify its status. Cancellation only prevents future runs. During a run the status stays `running` with `cancel_requested_at` set, and becomes `cancelled` when that run ends.
 
 ### OP06 — Diagnose and recover
 
 - Retrieve the run by its exact ID or use `list_sync_results`. Treat `warning`, `error`, `cancelled`, `timeout`, `launch_error`, `unverified` and stale `running` as unresolved unless subsequent evidence shows otherwise.
-- If an MCP request disconnects, check existing runs and the actual FreeFileSync process before retrying. Never assume partial synchronization was rolled back.
+- If an MCP request disconnects, check existing runs and the actual FreeFileSync process before retrying. Never assume partial synchronization was rolled back. After a `timeout`, `processes_stopped=true` means FreeFileSync and its child processes were ended; `false` means it may still be running. Leftover `.ffs_lock` or `.ffs_tmp` files then block new previews: only the operator may delete them, after confirming that no FreeFileSync uses the folder on any computer.
 - If a schedule pauses, report the reason and last recorded run. Resolve the condition before requesting a replacement schedule and new recurring approval; do not silently raise caps.
 - If the server is unavailable or rejects an operation, preserve safe read-only output. Do not substitute shell copying, external jobs, native batch execution, or a different MCP service.
 
